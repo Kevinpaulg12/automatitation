@@ -1,0 +1,1155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Header mejorado -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                        <div class="bg-blue-600 text-white rounded-xl p-3">
+                            <i class="fa-solid fa-gauge-high text-2xl"></i>
+                        </div>
+                        Panel de Control de Movilización
+                    </h2>
+                    <p class="text-gray-500 mt-2 ml-16">Gestiona todas las solicitudes de movilidad</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span
+                        class="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg uppercase tracking-wide">
+                        <i class="fa-solid fa-shield-halved mr-2"></i>
+                        Administrador
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas rápidas (Widgets) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+
+            <!-- 1. Viajes en Curso -->
+            <div onclick="openWidgetModal('modal-en-curso')"
+                class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-500 uppercase tracking-wide">En Curso</p>
+                        <p class="text-4xl font-bold text-blue-600 mt-2">{{ en_curso_count|default:0 }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Viajes activos</p>
+                    </div>
+                    <div class="bg-blue-100 text-blue-600 rounded-full p-4">
+                        <i class="fa-solid fa-truck-fast text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <p class="text-xs text-gray-500 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Vehículos en ruta
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. Pendientes de Salvoconducto -->
+            <div onclick="openWidgetModal('modal-sin-salvoconducto')"
+                class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Sin Salvoconducto</p>
+                        <p class="text-4xl font-bold text-orange-600 mt-2">{{ sin_salvoconducto_count|default:0 }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Aprobados sin código</p>
+                    </div>
+                    <div class="bg-orange-100 text-orange-600 rounded-full p-4">
+                        <i class="fa-solid fa-file-contract text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <p class="text-xs text-gray-500 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Requieren código Contraloría
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. Alertas de Viáticos -->
+            <div onclick="openWidgetModal('modal-viaticos')"
+                class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Viáticos Pendientes</p>
+                        <p class="text-4xl font-bold text-purple-600 mt-2">{{ pendientes_viaticos_count|default:0 }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Viajes largos sin CUR</p>
+                    </div>
+                    <div class="bg-purple-100 text-purple-600 rounded-full p-4">
+                        <i class="fa-solid fa-money-bill-wave text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <p class="text-xs text-gray-500 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Necesitan nro. CUR financiero
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. Flota Crítica -->
+            <div onclick="openWidgetModal('modal-flota-critica')"
+                class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Flota Crítica</p>
+                        <p class="text-4xl font-bold text-red-600 mt-2">{{ flota_critica_count|default:0 }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Vehículos con alerta</p>
+                    </div>
+                    <div class="bg-red-100 text-red-600 rounded-full p-4">
+                        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <p class="text-xs text-gray-500 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Requieren mantenimiento
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALES DE WIDGETS -->
+
+        <!-- Modal: Viajes en Curso -->
+        <div id="modal-en-curso"
+            class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+                <!-- Header -->
+                <div class="bg-blue-600 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">🚚 Viajes en Curso</h2>
+                        <p class="text-blue-100 text-sm mt-1">Vehículos actualmente en ruta</p>
+                    </div>
+                    <button onclick="closeWidgetModal('modal-en-curso')" class="text-white hover:text-blue-200">
+                        <i class="fa-solid fa-xmark text-3xl"></i>
+                    </button>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6 overflow-y-auto max-h-[60vh]">
+                    {% if en_curso_list %}
+                    <div class="space-y-4">
+                        {% for solicitud in en_curso_list %}
+                        <div class="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-600">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-lg text-gray-800">{{ solicitud.destino }}</h3>
+                                    <p class="text-sm text-gray-600 mt-1">
+                                        <i class="fa-solid fa-user"></i> 
+                                        {% with full_name=solicitud.usuario_solicitante.get_full_name %}
+                                            {% if full_name and full_name.strip %}
+                                                {{ full_name }}
+                                            {% else %}
+                                                {{ solicitud.usuario_solicitante.username|default:"Usuario" }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </p>
+                                </div>
+                                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                    #{{ solicitud.id }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <p class="text-xs text-gray-500">Vehículo</p>
+                                    <p class="font-semibold text-gray-800">
+                                        <i class="fa-solid fa-car"></i> {{ solicitud.vehiculo.placa|default:"N/A" }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Conductor</p>
+                                    <p class="font-semibold text-gray-800">
+                                        <i class="fa-solid fa-id-card"></i> 
+                                        {% if solicitud.chofer %}
+                                            {{ solicitud.chofer.nombre }}
+                                        {% elif solicitud.vehiculo.chofer_custodio %}
+                                            {{ solicitud.vehiculo.chofer_custodio.nombre }}
+                                        {% else %}
+                                            Sin asignar
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Salida</p>
+                                    <p class="font-semibold text-gray-800">
+                                        {{ solicitud.fecha_salida|date:"d/m/Y H:i" }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Retorno Estimado</p>
+                                    <p class="font-semibold text-gray-800">
+                                        {{ solicitud.fecha_retorno_estimada|date:"d/m/Y H:i" }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {% if solicitud.motivo %}
+                            <div class="mt-3 pt-3 border-t border-gray-200">
+                                <p class="text-xs text-gray-500">Motivo</p>
+                                <p class="text-sm text-gray-700">{{ solicitud.motivo|truncatewords:20 }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-12">
+                        <i class="fa-solid fa-inbox text-6xl text-gray-300"></i>
+                        <p class="text-gray-500 mt-4 text-lg">No hay viajes en curso en este momento</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Sin Salvoconducto -->
+        <div id="modal-sin-salvoconducto"
+            class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+                <div class="bg-orange-600 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">📄 Pendientes de Salvoconducto</h2>
+                        <p class="text-orange-100 text-sm mt-1">Solicitudes aprobadas sin código de Contraloría</p>
+                    </div>
+                    <button onclick="closeWidgetModal('modal-sin-salvoconducto')"
+                        class="text-white hover:text-orange-200">
+                        <i class="fa-solid fa-xmark text-3xl"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 overflow-y-auto max-h-[60vh]">
+                    {% if sin_salvoconducto_list %}
+                    <div class="space-y-4">
+                        {% for solicitud in sin_salvoconducto_list %}
+                        <div class="bg-orange-50 rounded-lg p-4 border-l-4 border-orange-600">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-lg text-gray-800">{{ solicitud.destino }}</h3>
+                                    <p class="text-sm text-gray-600 mt-1">
+                                        <i class="fa-solid fa-user"></i> 
+                                        {% with full_name=solicitud.usuario_solicitante.get_full_name %}
+                                            {% if full_name and full_name.strip %}
+                                                {{ full_name }}
+                                            {% else %}
+                                                {{ solicitud.usuario_solicitante.username|default:"Usuario" }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </p>
+                                </div>
+                                <span
+                                    class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                    #{{ solicitud.id }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <p class="text-xs text-gray-500">Vehículo</p>
+                                    <p class="font-semibold text-gray-800">{{ solicitud.vehiculo.placa|default:"N/A" }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Fecha de Salida</p>
+                                    <p class="font-semibold text-gray-800">{{ solicitud.fecha_salida|date:"d/m/Y" }}</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 bg-orange-100 border border-orange-300 rounded p-3">
+                                <p class="text-xs text-orange-800 font-semibold">
+                                    <i class="fa-solid fa-exclamation-triangle"></i>
+                                    Acción requerida: Ingresar código de Contraloría
+                                </p>
+                            </div>
+
+                            <div class="mt-3">
+                                <a href="{% url 'movilizacion:gestion_solicitud' solicitud.id %}"
+                                    class="inline-flex items-center px-3 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold rounded-lg transition-all">
+                                    <i class="fa-solid fa-pen-to-square mr-2"></i>
+                                    Gestionar
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-12">
+                        <i class="fa-solid fa-check-circle text-6xl text-green-300"></i>
+                        <p class="text-gray-500 mt-4 text-lg">Todas las solicitudes tienen su salvoconducto</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Viáticos Pendientes -->
+        <div id="modal-viaticos"
+            class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+                <div class="bg-purple-600 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">💰 Viáticos Pendientes</h2>
+                        <p class="text-purple-100 text-sm mt-1">Viajes largos sin número CUR financiero</p>
+                    </div>
+                    <button onclick="closeWidgetModal('modal-viaticos')" class="text-white hover:text-purple-200">
+                        <i class="fa-solid fa-xmark text-3xl"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 overflow-y-auto max-h-[60vh]">
+                    {% if pendientes_viaticos_list %}
+                    <div class="space-y-4">
+                        {% for solicitud in pendientes_viaticos_list %}
+                        <div class="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-600">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-lg text-gray-800">{{ solicitud.destino }}</h3>
+                                    <p class="text-sm text-gray-600 mt-1">
+                                        <i class="fa-solid fa-user"></i> 
+                                        {% with full_name=solicitud.usuario_solicitante.get_full_name %}
+                                            {% if full_name and full_name.strip %}
+                                                {{ full_name }}
+                                            {% else %}
+                                                {{ solicitud.usuario_solicitante.username|default:"Usuario" }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </p>
+                                </div>
+                                <span
+                                    class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                    #{{ solicitud.id }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <p class="text-xs text-gray-500">Salida</p>
+                                    <p class="font-semibold text-gray-800">{{ solicitud.fecha_salida|date:"d/m/Y" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Retorno</p>
+                                    <p class="font-semibold text-gray-800">{{ solicitud.fecha_retorno_estimada|date:"d/m/Y" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Duración</p>
+                                    <p class="font-semibold text-gray-800">{{ solicitud.dias_duracion }} día{{ solicitud.dias_duracion|pluralize }}</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 bg-purple-100 border border-purple-300 rounded p-3">
+                                <p class="text-xs text-purple-800 font-semibold">
+                                    <i class="fa-solid fa-moon"></i>
+                                    Viaje con pernocta - Requiere Nro. CUR Financiero
+                                </p>
+                            </div>
+
+                            <div class="mt-3">
+                                <a href="{% url 'movilizacion:gestion_solicitud' solicitud.id %}"
+                                    class="inline-flex items-center px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold rounded-lg transition-all">
+                                    <i class="fa-solid fa-pen-to-square mr-2"></i>
+                                    Ingresar CUR
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-12">
+                        <i class="fa-solid fa-check-circle text-6xl text-green-300"></i>
+                        <p class="text-gray-500 mt-4 text-lg">No hay viáticos pendientes</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Flota Crítica -->
+        <div id="modal-flota-critica"
+            class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+                <div class="bg-red-600 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">⚠️ Flota Crítica</h2>
+                        <p class="text-red-100 text-sm mt-1">Vehículos que requieren mantenimiento urgente</p>
+                    </div>
+                    <button onclick="closeWidgetModal('modal-flota-critica')" class="text-white hover:text-red-200">
+                        <i class="fa-solid fa-xmark text-3xl"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 overflow-y-auto max-h-[60vh]">
+                    {% if flota_critica_list %}
+                    <div class="space-y-4">
+                        {% for vehiculo in flota_critica_list %}
+                        <div class="bg-red-50 rounded-lg p-4 border-l-4 border-red-600">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-lg text-gray-800">
+                                        <i class="fa-solid fa-car"></i> {{ vehiculo.placa }}
+                                    </h3>
+                                    <p class="text-sm text-gray-600 mt-1">{{ vehiculo.marca }} {{ vehiculo.modelo }}</p>
+                                </div>
+                                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                    {{ vehiculo.alerta_mantenimiento }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <p class="text-xs text-gray-500">KM Actual</p>
+                                    <p class="font-semibold text-gray-800">{{ vehiculo.km_actual|default:0|floatformat:0 }} km</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Último Mantenimiento</p>
+                                    <p class="font-semibold text-gray-800">{{ vehiculo.km_ultimo_mantenimiento|default:0|floatformat:0 }} km</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Diferencia</p>
+                                    <p class="font-bold text-red-600">
+                                        {{ vehiculo.diff_km|floatformat:0 }} km
+                                    </p>
+                                </div>
+                            </div>
+
+                            {% if vehiculo.chofer_custodio %}
+                            <div class="mt-3 pt-3 border-t border-gray-200">
+                                <p class="text-xs text-gray-500">Custodio</p>
+                                <p class="font-semibold text-gray-800">
+                                    <i class="fa-solid fa-user"></i> {{ vehiculo.chofer_custodio.nombre }}
+                                </p>
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-3 bg-red-100 border border-red-300 rounded p-3">
+                                <p class="text-xs text-red-800 font-semibold">
+                                    <i class="fa-solid fa-wrench"></i>
+                                    Requiere mantenimiento inmediato
+                                </p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-12">
+                        <i class="fa-solid fa-check-circle text-6xl text-green-300"></i>
+                        <p class="text-gray-500 mt-4 text-lg">Toda la flota está en buen estado</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de solicitudes MODIFICADA -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+
+            <!-- Header de la tabla -->
+            <div class="bg-gradient-to-r from-gray-50 to-white px-6 py-5 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center">
+                        <i class="fa-solid fa-list mr-3 text-blue-600"></i>
+                        Registro Completo de Movilizaciones
+                    </h3>
+                    <div class="flex items-center gap-4 mr-4">
+                        <form method="get" class="flex items-center gap-2" id="filterForm">
+                            <!-- Filtro Fecha (Default) -->
+                            <div
+                                class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-gray-300 shadow-sm">
+                                <label for="fecha" class="text-sm font-medium text-gray-700">
+                                    <i class="fa-solid fa-calendar-day text-blue-500 mr-1"></i> Día:
+                                </label>
+                                <input type="date" name="fecha" id="fecha" value="{{ fecha_seleccionada }}"
+                                    class="border-0 p-0 text-sm focus:ring-0 text-gray-700 bg-transparent w-32 cursor-pointer"
+                                    onchange="document.getElementById('semana').value=''; this.form.submit()">
+                            </div>
+
+                            <span class="text-gray-400 text-xs font-bold">O</span>
+
+                            <!-- Filtro Semana -->
+                            <div
+                                class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-gray-300 shadow-sm opacity-70 hover:opacity-100 transition-opacity">
+                                <label for="semana" class="text-sm font-medium text-gray-700">
+                                    <i class="fa-solid fa-calendar-week text-gray-400 mr-1"></i> Sem:
+                                </label>
+                                <input type="week" name="semana" id="semana" value="{{ semana_seleccionada }}"
+                                    class="border-0 p-0 text-sm focus:ring-0 text-gray-700 bg-transparent w-36 cursor-pointer"
+                                    onchange="document.getElementById('fecha').value=''; this.form.submit()">
+                            </div>
+
+                            {% if fecha_seleccionada or semana_seleccionada %}
+                            <a href="{% url 'movilizacion:dashboard' %}"
+                                class="text-gray-400 hover:text-red-500 transition-colors" title="Ver Hoy (Default)">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </a>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <button onclick="openExcelModal()"
+                        class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-lg transition-all shadow-md"
+                        title="Exportar a Excel">
+                        <i class="fa-solid fa-file-excel mr-2"></i>
+                        Exportar Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla responsive con scroll horizontal -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr class="bg-gradient-to-r from-gray-100 to-gray-50">
+                            <!-- Columnas esenciales -->
+                            <th
+                                class="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Día/Fecha</th>
+                            <th
+                                class="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Destino</th>
+                            <th
+                                class="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Salida</th>
+                            <th
+                                class="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Vehículo</th>
+                            <th
+                                class="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Conductor</th>
+                            <th
+                                class="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Solicitante</th>
+                            <th
+                                class="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Estado</th>
+                            <th
+                                class="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase whitespace-nowrap">
+                                Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% regroup solicitudes by fecha_salida|date:"W" as solicitudes_por_semana %}
+                        {% for week_group in solicitudes_por_semana %}
+                        <!-- Encabezado de la Semana -->
+                        <tr class="bg-blue-100 border-y-2 border-blue-200">
+                            <td colspan="8" class="px-6 py-3 text-left">
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-blue-600 text-white rounded-lg p-1.5 shadow-sm">
+                                        <i class="fa-solid fa-calendar-week"></i>
+                                    </div>
+                                    <span class="font-bold text-blue-900 text-sm uppercase tracking-wider">
+                                        Semana {{ week_group.grouper }} - {{ week_group.list.0.fecha_salida|date:"Y" }}
+                                    </span>
+                                    <span
+                                        class="text-xs text-blue-600 bg-white px-2 py-0.5 rounded-full border border-blue-200 font-medium">
+                                        {{ week_group.list|length }} viajes
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% regroup week_group.list by fecha_salida|date:"Y-m-d" as solicitudes_por_fecha %}
+                        {% for group in solicitudes_por_fecha %}
+                        {% for s in group.list %}
+                        <tr
+                            class="hover:bg-blue-50 transition-all duration-200 border-b border-gray-100 last:border-b-0">
+
+                            <!-- Día y Fecha (Agrupados) -->
+                            {% if forloop.first %}
+                            <td class="px-3 py-3 whitespace-nowrap text-xs text-gray-600 font-semibold bg-gray-50 border-r border-gray-100"
+                                rowspan="{{ group.list|length }}">
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-gray-800">{{ s.fecha_salida|date:"l"|title }}</span>
+                                    <span class="text-[10px] text-gray-500">{{ s.fecha_salida|date:"d/m/Y" }}</span>
+                                </div>
+                            </td>
+                            {% endif %}
+
+                            <!-- Destino -->
+                            <td class="px-3 py-3 text-xs font-semibold text-gray-900">
+                                {{ s.destino|truncatechars:20 }}
+                            </td>
+
+                            <!-- Hora Salida -->
+                            <td class="px-3 py-3 text-center text-xs whitespace-nowrap">
+                                {{ s.fecha_salida|date:"H:i" }}
+                            </td>
+
+                            <!-- Vehículo -->
+                            <td class="px-3 py-3 whitespace-nowrap">
+                                {% if s.vehiculo %}
+                                <div class="flex items-center gap-1">
+                                    <span class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded text-xs font-bold">
+                                        {{ s.vehiculo.placa }}
+                                    </span>
+                                    {% if s.vehiculo.alerta_mantenimiento == "🔴 CRÍTICO" %}
+                                    <span class="text-red-500 text-xs" title="Crítico">⚠️</span>
+                                    {% endif %}
+                                </div>
+                                {% else %}
+                                <span class="text-xs text-gray-400">N/A</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Conductor -->
+                            <td class="px-3 py-3 text-xs">
+                                {% if s.chofer %}
+                                <div class="font-medium text-gray-900">{{ s.chofer.nombre|truncatechars:15 }}</div>
+                                {% elif s.vehiculo.chofer_custodio %}
+                                <div class="font-medium text-gray-900">{{
+                                    s.vehiculo.chofer_custodio.nombre|truncatechars:15 }}</div>
+                                {% else %}
+                                <span class="text-gray-400">N/A</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Solicitante -->
+                            <td class="px-3 py-3 text-xs font-medium text-gray-900"
+                                title="{{ s.usuario_solicitante.get_full_name }}">
+                                {{ s.usuario_solicitante.username|truncatechars:12 }}
+                            </td>
+
+                            <!-- Estado -->
+                            <td class="px-3 py-3 whitespace-nowrap text-center">
+                                {% if s.estado == 'PENDIENTE' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-yellow-100 text-yellow-800">PENDIENTE</span>
+                                {% elif s.estado == 'APROBADO' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-800">APROBADO</span>
+                                {% elif s.estado == 'EN_CURSO' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">EN
+                                    CURSO</span>
+                                {% elif s.estado == 'FINALIZADO' or s.estado == 'COMPLETADO' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-800">FINALIZADO</span>
+                                {% elif s.estado == 'RECHAZADO' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-800">RECHAZADO</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Acciones -->
+                            <td class="px-3 py-3 whitespace-nowrap text-center">
+                                <div class="flex items-center justify-center gap-1">
+                                    <!-- Botón Ver Detalle (Modal) -->
+                                    <button onclick="openDetailModal(this)" data-destino="{{ s.destino }}"
+                                        data-motivo="{{ s.motivo }}" data-pasajeros="{{ s.num_pasajeros|default:'-' }}"
+                                        data-salida="{{ s.fecha_salida|date:'d/m/Y H:i' }}"
+                                        data-llegada="{{ s.fecha_retorno_estimada|date:'d/m/Y H:i'|default:'-' }}"
+                                        data-km-inicio="{{ s.km_salida|default:'-' }}"
+                                        data-km-fin="{{ s.km_llegada|default:'-' }}"
+                                        data-unidad="{{ s.usuario_solicitante.unidad|default:'-' }}"
+                                        data-codigo="{{ s.codigo_contraloria|default:'-' }}"
+                                        class="inline-flex items-center px-2 py-1.5 bg-gray-600 hover:bg-gray-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-md"
+                                        title="Ver Detalles">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+
+                                    <a href="{% url 'movilizacion:gestion_solicitud' s.pk %}"
+                                        class="inline-flex items-center px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-md"
+                                        title="Gestionar">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+
+                                    {% if s.estado == 'APROBADO' or s.estado == 'EN_CURSO' %}
+                                    <a href="{% url 'movilizacion:generar_orden' s.id %}"
+                                        class="inline-flex items-center px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-md"
+                                        title="Descargar O.M.">
+                                        <i class="fa-solid fa-file-word"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% endfor %}
+                        {% endfor %}
+
+                        {% if not solicitudes %}
+                        <tr>
+                            <td colspan="8" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="bg-gray-100 rounded-full p-8 mb-4">
+                                        <i class="fa-solid fa-inbox text-gray-400 text-6xl"></i>
+                                    </div>
+                                    <p class="text-gray-500 font-bold text-lg">No hay solicitudes para mostrar</p>
+                                    <p class="text-gray-400 text-sm mt-2">Las nuevas solicitudes aparecerán aquí</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer de la tabla -->
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-sm text-gray-600">
+                        Mostrando <span class="font-semibold text-blue-600">{{ solicitudes|length }}</span> solicitudes
+                    </p>
+                    <div class="flex gap-2">
+                        <!-- Paginación básica (puedes implementarla si la view soporta paginate_by) -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Detalles -->
+        <div id="detailModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title"
+            role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"
+                    onclick="closeDetailModal()"></div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div
+                    class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div
+                                class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <i class="fa-solid fa-info text-blue-600"></i>
+                            </div>
+                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                    Detalles del Viaje
+                                </h3>
+                                <div class="mt-4 space-y-3 text-sm text-gray-500">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p class="font-bold text-gray-700">Destino:</p>
+                                            <p id="modal-destino">...</p>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700">Código Contraloría:</p>
+                                            <p id="modal-codigo" class="text-green-600 font-mono">...</p>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <p class="font-bold text-gray-700">Motivo:</p>
+                                            <p id="modal-motivo" class="italic bg-gray-50 p-2 rounded">...</p>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700">Salida:</p>
+                                            <p id="modal-salida">...</p>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700">Retorno Estimado:</p>
+                                            <p id="modal-llegada">...</p>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700">Pasajeros:</p>
+                                            <p id="modal-pasajeros">...</p>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-700">Unidad Solicitante:</p>
+                                            <p id="modal-unidad">...</p>
+                                        </div>
+                                        <div class="col-span-2 border-t pt-2 mt-2">
+                                            <p class="font-bold text-gray-700 mb-1">Kilometraje:</p>
+                                            <div class="flex justify-between bg-gray-50 p-2 rounded text-xs">
+                                                <span>Salida: <b id="modal-km-inicio"></b></span>
+                                                <span>Llegada: <b id="modal-km-fin"></b></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="button" onclick="closeDetailModal()"
+                            class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Exportación Excel -->
+        <div id="excelModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-excel"
+            role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"
+                    onclick="closeExcelModal()"></div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div
+                    class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+
+                    <form action="{% url 'movilizacion:reporte_excel' %}" method="get" id="excelForm">
+                        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            <div class="sm:flex sm:items-start">
+                                <div
+                                    class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                                    <i class="fa-solid fa-file-excel text-green-600"></i>
+                                </div>
+                                <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                    <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-excel">
+                                        Generar Reporte Excel
+                                    </h3>
+                                    <div class="mt-4 space-y-4">
+                                        <!-- Tipo de Reporte -->
+                                        <div>
+                                            <label for="tipo_reporte"
+                                                class="block text-sm font-medium text-gray-700">Tipo de Reporte</label>
+                                            <select id="tipo_reporte" name="tipo" onchange="toggleExcelInputs()"
+                                                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                                                <option value="diario">Diario</option>
+                                                <option value="semanal">Semanal</option>
+                                                <option value="mensual">Mensual</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Input Diario -->
+                                        <div id="input-diario" class="excel-input-group">
+                                            <label for="fecha_reporte"
+                                                class="block text-sm font-medium text-gray-700">Seleccionar
+                                                Fecha</label>
+                                            <input type="date" name="fecha" id="fecha_reporte"
+                                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                        </div>
+
+                                        <!-- Input Semanal -->
+                                        <div id="input-semanal" class="excel-input-group hidden">
+                                            <label for="semana_reporte"
+                                                class="block text-sm font-medium text-gray-700">Seleccionar
+                                                Semana</label>
+                                            <input type="week" name="semana" id="semana_reporte"
+                                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                        </div>
+
+                                        <!-- Input Mensual -->
+                                        <div id="input-mensual" class="excel-input-group hidden">
+                                            <label for="mes_reporte"
+                                                class="block text-sm font-medium text-gray-700">Seleccionar Mes</label>
+                                            <input type="month" name="mes" id="mes_reporte"
+                                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <button type="submit"
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                                Descargar Reporte
+                            </button>
+                            <button type="button" onclick="closeExcelModal()"
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: Estado de la Flota Vehicular -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8 mt-8">
+            <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-5 border-b border-indigo-500">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-white flex items-center">
+                        <i class="fa-solid fa-cars mr-3"></i>
+                        Estado de la Flota Vehicular
+                    </h3>
+                    <div class="text-sm text-indigo-100 font-semibold">
+                        Total: {{ vehiculos|length }} vehículos
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr class="bg-gradient-to-r from-gray-100 to-gray-50">
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Placa</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Marca/Modelo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Custodio</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">KM Actual</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Último Mant.
+                            </th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Estado</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Disponibilidad
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for vehiculo in vehiculos %}
+                        <tr class="hover:bg-indigo-50 transition-colors">
+                            <!-- Placa -->
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div
+                                        class="bg-indigo-600 text-white rounded-lg px-3 py-1 font-bold text-sm shadow-md">
+                                        {{ vehiculo.placa }}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Marca/Modelo -->
+                            <td class="px-4 py-4">
+                                <div class="text-sm font-semibold text-gray-900">{{ vehiculo.marca }}</div>
+                                <div class="text-xs text-gray-500">{{ vehiculo.modelo|default:"N/A" }}</div>
+                            </td>
+
+                            <!-- Custodio -->
+                            <td class="px-4 py-4">
+                                {% if vehiculo.chofer_custodio %}
+                                <div class="text-sm font-medium text-gray-900">{{ vehiculo.chofer_custodio.nombre }}
+                                </div>
+                                <div class="text-xs text-gray-500">CI: {{ vehiculo.chofer_custodio.cedula }}</div>
+                                {% else %}
+                                <span class="text-xs text-gray-400 italic">Sin asignar</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Kilometraje -->
+                            <td class="px-4 py-4 text-center">
+                                <div class="text-sm font-bold text-gray-900">
+                                    {{ vehiculo.km_actual|default:"0"|floatformat:0 }} km
+                                </div>
+                            </td>
+
+                            <!-- Último Mantenimiento -->
+                            <td class="px-4 py-4 text-center">
+                                <div class="text-sm font-semibold text-gray-600">
+                                    {{ vehiculo.km_ultimo_mantenimiento|default:"0"|floatformat:0 }} km
+                                </div>
+                            </td>
+
+                            <!-- Estado de Mantenimiento -->
+                            <td class="px-4 py-4 text-center">
+                                {% if vehiculo.alerta_mantenimiento == "🔴 CRÍTICO" %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">
+                                    🔴 CRÍTICO
+                                </span>
+                                {% elif vehiculo.alerta_mantenimiento == "🟡 PREVENTIVO" %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                    🟡 PREVENTIVO
+                                </span>
+                                {% else %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 border border-green-200">
+                                            ✅ ÓPTIMO
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Disponibilidad -->
+                            <td class="px-4 py-4 text-center">
+                                {% if vehiculo.estado_disponibilidad == 'EN_MANTENIMIENTO' %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                    <i class="fa-solid fa-wrench mr-1"></i>
+                                    MANTENIMIENTO
+                                </span>
+                                {% elif vehiculo.estado_disponibilidad == 'FUERA_SERVICIO' %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                                    FUERA SERVICIO
+                                </span>
+                                {% elif vehiculo.estado_disponibilidad == 'EN_USO' %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                    <span class="h-2 w-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                                    EN GIRA
+                                </span>
+                                {% else %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 border border-green-200">
+                                    <i class="fa-solid fa-circle-check mr-1"></i>
+                                    DISPONIBLE
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center">
+                                <div class="text-gray-400">
+                                    <i class="fa-solid fa-car text-4xl mb-2"></i>
+                                    <p class="font-semibold">No hay vehículos registrados</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // FUNCIONES PARA MODALES DE WIDGETS
+    // ==========================================
+    function openWidgetModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeWidgetModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    // ==========================================
+    // FUNCIÓN PARA MODAL DE DETALLES
+    // ==========================================
+    function openDetailModal(btn) {
+        document.getElementById('modal-destino').textContent = btn.dataset.destino || '-';
+        document.getElementById('modal-motivo').textContent = btn.dataset.motivo || '-';
+        document.getElementById('modal-pasajeros').textContent = btn.dataset.pasajeros || '-';
+        document.getElementById('modal-salida').textContent = btn.dataset.salida || '-';
+        document.getElementById('modal-llegada').textContent = btn.dataset.llegada || '-';
+        document.getElementById('modal-km-inicio').textContent = btn.dataset.kmInicio || '-';
+        document.getElementById('modal-km-fin').textContent = btn.dataset.kmFin || '-';
+        document.getElementById('modal-unidad').textContent = btn.dataset.unidad || '-';
+        document.getElementById('modal-codigo').textContent = btn.dataset.codigo || '-';
+
+        document.getElementById('detailModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+        document.getElementById('detailModal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // ==========================================
+    // FUNCIONES PARA MODAL DE EXCEL
+    // ==========================================
+    function openExcelModal() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('fecha_reporte').value = today;
+
+        document.getElementById('excelModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeExcelModal() {
+        document.getElementById('excelModal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    function toggleExcelInputs() {
+        const tipo = document.getElementById('tipo_reporte').value;
+
+        document.querySelectorAll('.excel-input-group').forEach(el => el.classList.add('hidden'));
+
+        if (tipo === 'diario') {
+            document.getElementById('input-diario').classList.remove('hidden');
+        } else if (tipo === 'semanal') {
+            document.getElementById('input-semanal').classList.remove('hidden');
+        } else if (tipo === 'mensual') {
+            document.getElementById('input-mensual').classList.remove('hidden');
+        }
+    }
+
+    // ==========================================
+    // EVENTOS GLOBALES
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', function () {
+        // Cerrar modales con tecla ESC
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                // Cerrar modales de widgets
+                const widgetModals = ['modal-en-curso', 'modal-sin-salvoconducto', 'modal-viaticos', 'modal-flota-critica'];
+                widgetModals.forEach(modalId => {
+                    const modal = document.getElementById(modalId);
+                    if (modal && !modal.classList.contains('hidden')) {
+                        closeWidgetModal(modalId);
+                    }
+                });
+
+                // Cerrar modal de detalles
+                const detailModal = document.getElementById('detailModal');
+                if (detailModal && !detailModal.classList.contains('hidden')) {
+                    closeDetailModal();
+                }
+
+                // Cerrar modal de Excel
+                const excelModal = document.getElementById('excelModal');
+                if (excelModal && !excelModal.classList.contains('hidden')) {
+                    closeExcelModal();
+                }
+            }
+        });
+
+        console.log('✅ Dashboard cargado correctamente');
+    });
+</script>
+
+<style>
+    /* Animación para el pulso */
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Mejoras de accesibilidad */
+    a:focus,
+    button:focus {
+        outline: 2px solid #3b82f6;
+        outline-offset: 2px;
+    }
+
+    /* Smooth transitions */
+    * {
+        transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Scroll horizontal suave */
+    .overflow-x-auto {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 #f1f5f9;
+    }
+
+    .overflow-x-auto::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .overflow-x-auto::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+    }
+
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+
+    .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+</style>
+{% endblock %}

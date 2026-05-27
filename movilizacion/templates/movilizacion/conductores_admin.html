@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Conductores{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                        <div class="bg-indigo-600 text-white rounded-xl p-3">
+                            <i class="fa-solid fa-users text-2xl"></i>
+                        </div>
+                        Gestión de Conductores
+                    </h2>
+                    <p class="text-gray-500 mt-2 ml-16">Administre usuarios conductores y su perfil operativo automatizado</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="{% url 'movilizacion:dashboard' %}" class="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white text-sm font-bold rounded-lg transition-all shadow-md">
+                        <i class="fa-solid fa-arrow-left mr-2"></i>
+                        Volver al Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerta informativa - Flujo Directo -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 mb-8 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 opacity-10 translate-x-10 -translate-y-6">
+                <i class="fa-solid fa-bolt-lightning text-[180px]"></i>
+            </div>
+            <div class="flex items-start gap-4 relative z-10">
+                <div class="bg-white/20 rounded-full p-3 animate-pulse">
+                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl mb-1">⚡ ¡Proceso de Vinculación Automatizado!</h3>
+                    <p class="text-blue-100 text-sm leading-relaxed max-w-4xl">
+                        Ya no es necesario crear registros duplicados de forma manual. Ahora, **al crear un usuario con el rol de "Conductor" (CHOFER), el sistema genera y enlaza automáticamente su perfil de conductor**. Sincroniza su cédula y nombre, y le asigna una licencia básica tipo B por defecto.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-5 text-center">
+                <div class="text-3xl font-bold text-indigo-600">{{ usuarios_chofers|length }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Usuarios Conductor Activos</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-5 text-center">
+                <div class="text-3xl font-bold text-green-600">{{ conductores|length }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Perfiles Operativos Totales</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-5 text-center">
+                <div class="text-3xl font-bold text-yellow-600">{{ conductores_sin_usuario }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Perfiles Huérfanos (Sin Usuario)</div>
+            </div>
+        </div>
+
+        <!-- Tabla de Usuarios Conductor -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i>
+                    Usuarios con Rol Conductor
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Cédula (Username)</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Nombre Completo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Email</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Unidad</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Perfil Enlazado</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for usuario in usuarios_chofers %}
+                        <tr class="hover:bg-indigo-50 transition-colors">
+                            <td class="px-4 py-4">
+                                <span class="font-mono font-bold text-indigo-600">{{ usuario.username }}</span>
+                            </td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">
+                                {{ usuario.get_full_name|default:usuario.username }}
+                            </td>
+                            <td class="px-4 py-4 text-gray-600">{{ usuario.email|default:"-" }}</td>
+                            <td class="px-4 py-4 text-gray-600">{{ usuario.unidad|default:"-" }}</td>
+                            <td class="px-4 py-4 text-center">
+                                {% if usuario.chofer_profile %}
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold flex items-center justify-center gap-1 w-fit mx-auto">
+                                    <i class="fa-solid fa-link text-xs"></i> Sí ({{ usuario.chofer_profile.licencia }})
+                                </span>
+                                {% else %}
+                                <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-bold flex items-center justify-center gap-1 w-fit mx-auto">
+                                    <i class="fa-solid fa-circle-xmark text-xs"></i> No generado
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <a href="/admin/movilizacion/usuario/{{ usuario.id }}/change/" target="_blank"
+                                   class="inline-flex items-center px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-sm font-bold rounded-lg transition-all">
+                                    <i class="fa-solid fa-pen mr-1"></i>
+                                    Gestionar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center">
+                                <div class="text-gray-400">
+                                    <i class="fa-solid fa-users text-4xl mb-2"></i>
+                                    <p class="font-semibold">No hay usuarios con rol Conductor</p>
+                                    <p class="text-sm mt-1">Cree un usuario en el <a href="/admin/movilizacion/usuario/add/" target="_blank" class="text-indigo-600 hover:underline">panel de administración</a></p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabla de Conductores -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-id-card"></i>
+                    Perfiles de Conductores Operativos
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Cédula</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Nombre</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Licencia</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo Asignado</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Cuenta Sincronizada</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for conductor in conductores %}
+                        <tr class="hover:bg-green-50 transition-colors">
+                            <td class="px-4 py-4">
+                                <span class="font-mono font-bold text-green-600">{{ conductor.cedula }}</span>
+                            </td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">{{ conductor.nombre }}</td>
+                            <td class="px-4 py-4 text-gray-600 font-medium">
+                                <span class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded text-xs font-bold">Tipo {{ conductor.licencia }}</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                {% with conductor.vehiculos_custodiados.all as vehiculos %}
+                                {% if vehiculos %}
+                                    {% for veh in vehiculos %}
+                                    <span class="inline-flex items-center px-2 py-1 bg-orange-100 text-orange-700 text-xs font-bold rounded mr-1 mb-1">
+                                        <i class="fa-solid fa-car mr-1"></i>{{ veh.placa }} - {{ veh.marca }}
+                                    </span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-gray-400 italic text-sm">Sin vehículo asignado</span>
+                                {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                {% if conductor.usuario %}
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold flex items-center justify-center gap-1 w-fit mx-auto">
+                                    <i class="fa-solid fa-user mr-1 animate-pulse"></i> {{ conductor.usuario.username }}
+                                </span>
+                                {% else %}
+                                <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-bold flex items-center justify-center gap-1 w-fit mx-auto">
+                                    <i class="fa-solid fa-unlink mr-1"></i> Desvinculado
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <a href="/admin/movilizacion/chofer/{{ conductor.id }}/change/" target="_blank"
+                                   class="inline-flex items-center px-3 py-1.5 bg-green-100 hover:bg-green-200 text-green-700 text-sm font-bold rounded-lg transition-all">
+                                    <i class="fa-solid fa-pen mr-1"></i>
+                                    Editar Licencia
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center">
+                                <div class="text-gray-400">
+                                    <i class="fa-solid fa-id-card text-4xl mb-2"></i>
+                                    <p class="font-semibold">No hay conductores registrados</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Nueva Guía Rápida -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-gray-700 to-gray-800 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i>
+                    ¿Cómo agregar un Conductor ahora? — Flujo en 1 Paso
+                </h3>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-indigo-50 rounded-xl p-5 border-2 border-indigo-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">1</div>
+                            <h4 class="font-bold text-indigo-900">Crear el Usuario del Conductor</h4>
+                        </div>
+                        <p class="text-sm text-indigo-800 leading-relaxed">
+                            Ve al panel administrativo en <a href="/admin/movilizacion/usuario/add/" target="_blank" class="underline font-bold text-indigo-700">Admin → Agregar Usuario</a> e ingresa los datos:
+                            <ul class="list-disc ml-5 mt-2 space-y-1 text-xs">
+                                <li><strong>Username (Cédula):</strong> 10 dígitos</li>
+                                <li><strong>Nombre / Apellido:</strong> Sincronizará con la tabla Chofer</li>
+                                <li><strong>Rol:</strong> Selecciona <em>Conductor</em> (CHOFER)</li>
+                            </ul>
+                            <span class="block mt-2 font-bold text-indigo-900">🎉 ¡Listo! Al guardar, su perfil operativo de Chofer se genera de forma inmediata.</span>
+                        </p>
+                    </div>
+                    
+                    <div class="bg-green-50 rounded-xl p-5 border-2 border-green-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">2</div>
+                            <h4 class="font-bold text-green-900">Asignar a un Vehículo (Opcional)</h4>
+                        </div>
+                        <p class="text-sm text-green-800 leading-relaxed">
+                            Si deseas que el conductor custodie un vehículo, ve a <a href="/admin/movilizacion/vehiculo/" target="_blank" class="underline font-bold text-green-700">Admin → Vehículos</a>, selecciona un auto y elígelo en la lista desplegable de <strong>Chofer Custodio</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

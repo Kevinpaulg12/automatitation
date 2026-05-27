@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel de Control - Sistema de Movilización{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    
+    <!-- Header -->
+    <div class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-gray-900 flex items-center gap-3">
+                        <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-xl p-3 shadow-lg">
+                            <i class="fa-solid fa-gauge-high text-2xl"></i>
+                        </div>
+                        Panel de Control Integral
+                    </h1>
+                    <p class="text-gray-500 mt-2 ml-16">Vista unificada de todos los módulos del sistema</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg font-bold text-sm">
+                        <i class="fa-solid fa-user-shield mr-2"></i>
+                        Administrador
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Tabs de Navegación -->
+        <div class="bg-white rounded-2xl shadow-lg mb-8 overflow-hidden">
+            <div class="border-b border-gray-200">
+                <nav class="flex -mb-px">
+                    <a href="?modulo=dashboard" 
+                       class="tab-btn flex-1 py-4 px-6 text-center font-bold text-sm transition-all {% if modulo_activo == 'dashboard' %}text-blue-600 border-b-2 border-blue-600 bg-blue-50{% else %}text-gray-500 hover:text-gray-700 hover:bg-gray-50{% endif %}">
+                        <i class="fa-solid fa-chart-line mr-2"></i>
+                        Dashboard
+                    </a>
+                    <a href="?modulo=solicitudes" 
+                       class="tab-btn flex-1 py-4 px-6 text-center font-bold text-sm transition-all {% if modulo_activo == 'solicitudes' %}text-blue-600 border-b-2 border-blue-600 bg-blue-50{% else %}text-gray-500 hover:text-gray-700 hover:bg-gray-50{% endif %}">
+                        <i class="fa-solid fa-file-signature mr-2"></i>
+                        Solicitudes
+                        <span class="ml-2 bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full text-xs">{{ stats_solicitudes.pendientes }}</span>
+                    </a>
+                    <a href="?modulo=flota" 
+                       class="tab-btn flex-1 py-4 px-6 text-center font-bold text-sm transition-all {% if modulo_activo == 'flota' %}text-blue-600 border-b-2 border-blue-600 bg-blue-50{% else %}text-gray-500 hover:text-gray-700 hover:bg-gray-50{% endif %}">
+                        <i class="fa-solid fa-truck mr-2"></i>
+                        Flota Vehicular
+                    </a>
+                    <a href="?modulo=viajes" 
+                       class="tab-btn flex-1 py-4 px-6 text-center font-bold text-sm transition-all {% if modulo_activo == 'viajes' %}text-blue-600 border-b-2 border-blue-600 bg-blue-50{% else %}text-gray-500 hover:text-gray-700 hover:bg-gray-50{% endif %}">
+                        <i class="fa-solid fa-route mr-2"></i>
+                        Viajes Activos
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Contenido según Tab -->
+        
+        {% if modulo_activo == 'dashboard' %}
+        <!-- DASHBOARD -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center">
+                <div class="text-4xl font-black text-blue-600">{{ stats_solicitudes.total }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Total Solicitudes</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center">
+                <div class="text-4xl font-black text-yellow-500">{{ stats_solicitudes.pendientes }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Pendientes</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center">
+                <div class="text-4xl font-black text-green-500">{{ stats_solicitudes.aprobados }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Aprobados</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center">
+                <div class="text-4xl font-black text-blue-500">{{ stats_solicitudes.en_curso }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">En Curso</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center">
+                <div class="text-4xl font-black text-purple-500">{{ stats_solicitudes.finalizados }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Finalizados</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-4xl font-black">{{ stats_flota.disponibles }}</div>
+                        <div class="text-sm opacity-90 mt-1">Vehículos Disponibles</div>
+                    </div>
+                    <i class="fa-solid fa-check-circle text-5xl opacity-50"></i>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-4xl font-black">{{ stats_flota.en_gira }}</div>
+                        <div class="text-sm opacity-90 mt-1">En Gira</div>
+                    </div>
+                    <i class="fa-solid fa-truck-moving text-5xl opacity-50"></i>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-4xl font-black">{{ stats_flota.en_mantenimiento }}</div>
+                        <div class="text-sm opacity-90 mt-1">En Mantenimiento</div>
+                    </div>
+                    <i class="fa-solid fa-wrench text-5xl opacity-50"></i>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-4xl font-black">{{ stats_flota.criticos }}</div>
+                        <div class="text-sm opacity-90 mt-1">Estado Crítico</div>
+                    </div>
+                    <i class="fa-solid fa-exclamation-triangle text-5xl opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Solicitudes Pendientes -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 px-6 py-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock"></i>
+                        Solicitudes Pendientes de Revisión
+                    </h3>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    {% for sol in solicitudes %}
+                        {% if sol.estado == 'PENDIENTE' %}
+                        <div class="p-4 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-bold text-gray-900">{{ sol.destino }}</p>
+                                    <p class="text-sm text-gray-500">{{ sol.usuario_solicitante.username }} • {{ sol.fecha_salida|date:"d/m/Y" }}</p>
+                                </div>
+                                <a href="{% url 'movilizacion:gestion_solicitud' sol.id %}" 
+                                   class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-bold rounded-lg transition-colors">
+                                    Revisar
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-solid fa-check-circle text-4xl mb-2"></i>
+                        <p>No hay solicitudes pendientes</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Vehículos en Crítico -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-red-500 to-red-600 px-6 py-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-exclamation-triangle"></i>
+                        Vehículos en Estado Crítico
+                    </h3>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    {% for vehiculo in flota_critica %}
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-gray-900">{{ vehiculo.placa }} - {{ vehiculo.marca }}</p>
+                                <p class="text-sm text-red-600">{{ vehiculo.alerta_mantenimiento }} • {{ vehiculo.diferencia_km|floatformat:0 }} km desde último mantenimiento</p>
+                            </div>
+                            <a href="{% url 'movilizacion:mantenimiento_panel' %}" 
+                               class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-bold rounded-lg transition-colors">
+                                Ver
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-solid fa-check-circle text-4xl mb-2"></i>
+                        <p>No hay vehículos en estado crítico</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% elif modulo_activo == 'solicitudes' %}
+        <!-- SOLICITUDES -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">ID</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Solicitante</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Destino</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Fecha Salida</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Estado</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for sol in solicitudes %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-4 font-mono font-bold text-blue-600">#{{ sol.id }}</td>
+                            <td class="px-4 py-4 font-medium text-gray-900">{{ sol.usuario_solicitante.username }}</td>
+                            <td class="px-4 py-4 text-gray-700">{{ sol.destino|truncatechars:30 }}</td>
+                            <td class="px-4 py-4 text-gray-600">{{ sol.fecha_salida|date:"d/m/Y H:i" }}</td>
+                            <td class="px-4 py-4">
+                                {% if sol.vehiculo %}
+                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg font-bold text-sm">
+                                    {{ sol.vehiculo.placa }}
+                                </span>
+                                {% else %}
+                                <span class="text-gray-400 italic">Sin asignar</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4">
+                                {% if sol.estado == 'PENDIENTE' %}
+                                <span class="px-2 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">Pendiente</span>
+                                {% elif sol.estado == 'APROBADO' %}
+                                <span class="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">Aprobado</span>
+                                {% elif sol.estado == 'EN_CURSO' %}
+                                <span class="px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">En Curso</span>
+                                {% elif sol.estado == 'FINALIZADO' %}
+                                <span class="px-2 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-800">Finalizado</span>
+                                {% elif sol.estado == 'RECHAZADO' %}
+                                <span class="px-2 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">Rechazado</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <a href="{% url 'movilizacion:gestion_solicitud' sol.id %}" 
+                                   class="inline-flex items-center px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors">
+                                    <i class="fa-solid fa-eye mr-1"></i>
+                                    Gestionar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-gray-400">
+                                <i class="fa-solid fa-inbox text-5xl mb-3"></i>
+                                <p class="font-semibold">No hay solicitudes registradas</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% elif modulo_activo == 'flota' %}
+        <!-- FLOTA VEHICULAR -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Placa</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Custodio</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">KM Actual</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Diferencia KM</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Estado</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for vehiculo in vehiculos %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-4">
+                                <span class="bg-orange-600 text-white px-3 py-1 rounded-lg font-bold">{{ vehiculo.placa }}</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <div class="font-semibold text-gray-900">{{ vehiculo.marca }}</div>
+                                <div class="text-xs text-gray-500">{{ vehiculo.modelo }}</div>
+                            </td>
+                            <td class="px-4 py-4">
+                                {% if vehiculo.chofer_custodio %}
+                                <div class="font-medium text-gray-900">{{ vehiculo.chofer_custodio.nombre }}</div>
+                                <div class="text-xs text-gray-500">CI: {{ vehiculo.chofer_custodio.cedula }}</div>
+                                {% else %}
+                                <span class="text-gray-400 italic">Sin asignar</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-center font-bold text-gray-900">{{ vehiculo.km_actual|floatformat:0 }} km</td>
+                            <td class="px-4 py-4 text-center">
+                                {% if vehiculo.diferencia_km >= 5000 %}
+                                <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full font-bold">{{ vehiculo.diferencia_km|floatformat:0 }} km</span>
+                                {% elif vehiculo.diferencia_km >= 4500 %}
+                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-bold">{{ vehiculo.diferencia_km|floatformat:0 }} km</span>
+                                {% else %}
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full font-bold">{{ vehiculo.diferencia_km|floatformat:0 }} km</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                {% if vehiculo.estado_info.color == 'green' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                                    <i class="fa-solid fa-check-circle mr-1"></i> Disponible
+                                </span>
+                                {% elif vehiculo.estado_info.color == 'blue' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                                    <i class="fa-solid fa-car mr-1"></i> En Gira
+                                </span>
+                                {% elif vehiculo.estado_info.color == 'yellow' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">
+                                    <i class="fa-solid fa-wrench mr-1"></i> Mantenimiento
+                                </span>
+                                {% elif vehiculo.estado_info.color == 'red' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
+                                    <i class="fa-solid fa-exclamation-triangle mr-1"></i> {{ vehiculo.estado_info.display }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <a href="{% url 'movilizacion:mantenimiento_panel' %}" 
+                                   class="inline-flex items-center px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold rounded-lg transition-colors">
+                                    <i class="fa-solid fa-wrench mr-1"></i>
+                                    Gestionar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-gray-400">
+                                <i class="fa-solid fa-truck text-5xl mb-3"></i>
+                                <p class="font-semibold">No hay vehículos registrados</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% elif modulo_activo == 'viajes' %}
+        <!-- VIAJES ACTIVOS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Viajes Aprobados (Pendientes) -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock"></i>
+                        Viajes Aprobados (Pendientes de Salida)
+                    </h3>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    {% for viaje in viajes_pendientes %}
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="font-bold text-gray-900">{{ viaje.destino }}</p>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    <i class="fa-solid fa-calendar mr-1"></i>
+                                    {{ viaje.fecha_salida|date:"d/m/Y H:i" }} - {{ viaje.fecha_retorno_estimada|date:"d/m/Y H:i" }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    <i class="fa-solid fa-user mr-1"></i>
+                                    {{ viaje.usuario_solicitante.username }}
+                                    {% if viaje.vehiculo %}
+                                    • <i class="fa-solid fa-truck mr-1"></i>{{ viaje.vehiculo.placa }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <a href="{% url 'movilizacion:gestion_solicitud' viaje.id %}" 
+                               class="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-lg transition-colors">
+                                Ver
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-solid fa-calendar-check text-4xl mb-2"></i>
+                        <p>No hay viajes aprobados pendientes</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Viajes En Curso -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-truck-moving"></i>
+                        Viajes En Curso
+                        {% if viajes_sin_km > 0 %}
+                        <span class="ml-2 bg-yellow-300 text-yellow-900 px-2 py-0.5 rounded-full text-xs font-bold">
+                            {{ viajes_sin_km }} sin KM final
+                        </span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    {% for viaje in viajes_en_curso %}
+                    <div class="p-4 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="font-bold text-gray-900">{{ viaje.destino }}</p>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    <i class="fa-solid fa-calendar mr-1"></i>
+                                    {{ viaje.fecha_salida|date:"d/m/Y H:i" }}
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    <i class="fa-solid fa-truck mr-1"></i>
+                                    {{ viaje.vehiculo.placa }}
+                                    {% if viaje.chofer %}
+                                    • {{ viaje.chofer.nombre }}
+                                    {% endif %}
+                                </p>
+                                {% if viaje.km_salida %}
+                                <p class="text-sm text-green-600 mt-1">
+                                    <i class="fa-solid fa-gauge-high mr-1"></i>
+                                    KM Salida: {{ viaje.km_salida }}
+                                    {% if viaje.km_final_ingresado %}
+                                    • KM Llegada: {{ viaje.km_final_ingresado }}
+                                    {% else %}
+                                    <span class="text-yellow-600 font-bold">• Pendiente KM final</span>
+                                    {% endif %}
+                                </p>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'movilizacion:gestion_solicitud' viaje.id %}" 
+                               class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold rounded-lg transition-colors">
+                                Ver
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-solid fa-check-circle text-4xl mb-2"></i>
+                        <p>No hay viajes en curso</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Conductores -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden mt-8">
+            <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-id-card"></i>
+                    Personal de Conductores
+                </h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Nombre</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Cédula</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Licencia</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Vehículos Asignados</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for chofer in choferes %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-4 font-bold text-gray-900">{{ chofer.nombre }}</td>
+                            <td class="px-4 py-4 font-mono text-gray-700">{{ chofer.cedula }}</td>
+                            <td class="px-4 py-4 text-gray-700">{{ chofer.licencia }}</td>
+                            <td class="px-4 py-4 text-center">
+                                {% with count=chofer.vehiculos_custodiados.count %}
+                                <span class="px-3 py-1 rounded-full text-sm font-bold {% if count > 0 %}bg-blue-100 text-blue-800{% else %}bg-gray-100 text-gray-500{% endif %}">
+                                    {{ count }} vehículo(s)
+                                </span>
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-12 text-center text-gray-400">
+                                <i class="fa-solid fa-users text-5xl mb-3"></i>
+                                <p class="font-semibold">No hay conductores registrados</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

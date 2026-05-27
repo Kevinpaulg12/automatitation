@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Solicitudes - Sistema de Movilización{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                        <div class="bg-blue-600 text-white rounded-xl p-3">
+                            <i class="fa-solid fa-file-signature text-2xl"></i>
+                        </div>
+                        Mis Solicitudes de Movilización
+                    </h2>
+                    <p class="text-gray-500 mt-2 ml-16">Historial de todas tus solicitudes</p>
+                </div>
+                <a href="{% url 'movilizacion:crear_solicitud' %}" 
+                   class="inline-flex items-center px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg transition-all hover:scale-105">
+                    <i class="fa-solid fa-plus mr-2"></i>
+                    Nueva Solicitud
+                </a>
+            </div>
+        </div>
+
+        <!-- Estadísticas del Usuario -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 p-4 text-center">
+                <div class="text-3xl font-bold text-gray-600">{{ mis_solicitudes|length }}</div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Total</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 p-4 text-center">
+                <div class="text-3xl font-bold text-yellow-500">
+                    {% for s in mis_solicitudes %}{% if s.estado == 'PENDIENTE' %}{{ forloop.counter }}{% endif %}{% empty %}0{% endfor %}
+                </div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Pendientes</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 p-4 text-center">
+                <div class="text-3xl font-bold text-green-500">
+                    {% for s in mis_solicitudes %}{% if s.estado == 'APROBADO' or s.estado == 'EN_CURSO' %}{{ forloop.counter }}{% endif %}{% empty %}0{% endfor %}
+                </div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Aprobados</div>
+            </div>
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 p-4 text-center">
+                <div class="text-3xl font-bold text-blue-500">
+                    {% for s in mis_solicitudes %}{% if s.estado == 'FINALIZADO' %}{{ forloop.counter }}{% endif %}{% empty %}0{% endfor %}
+                </div>
+                <div class="text-xs text-gray-500 uppercase font-bold mt-1">Finalizados</div>
+            </div>
+        </div>
+
+        {% if mis_solicitudes %}
+        <!-- Lista de Solicitudes -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Código</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Destino</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Fecha Salida</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Estado</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for solicitud in mis_solicitudes %}
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <!-- Código -->
+                            <td class="px-4 py-4">
+                                <span class="font-mono font-bold text-blue-600">{{ solicitud.codigo_viaje|default:solicitud.id }}</span>
+                            </td>
+
+                            <!-- Destino -->
+                            <td class="px-4 py-4">
+                                <div class="font-semibold text-gray-900">{{ solicitud.destino }}</div>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fa-solid fa-users mr-1"></i>
+                                    {{ solicitud.num_pasajeros|default:1 }} pasajero(s)
+                                </div>
+                            </td>
+
+                            <!-- Fecha -->
+                            <td class="px-4 py-4">
+                                <div class="text-sm font-medium text-gray-900">
+                                    {{ solicitud.fecha_salida|date:"d/m/Y" }}
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    {{ solicitud.fecha_salida|date:"H:i" }}
+                                </div>
+                            </td>
+
+                            <!-- Vehículo -->
+                            <td class="px-4 py-4">
+                                {% if solicitud.vehiculo %}
+                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg font-bold text-sm">
+                                    {{ solicitud.vehiculo.placa }}
+                                </span>
+                                {% else %}
+                                <span class="text-gray-400 text-sm italic">Por asignar</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Estado -->
+                            <td class="px-4 py-4 text-center">
+                                {% if solicitud.estado == 'PENDIENTE' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">
+                                    <i class="fa-solid fa-clock mr-1"></i> Pendiente
+                                </span>
+                                {% elif solicitud.estado == 'EN_REVISION' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800">
+                                    <i class="fa-solid fa-search mr-1"></i> En Revisión
+                                </span>
+                                {% elif solicitud.estado == 'APROBADO' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                                    <i class="fa-solid fa-check mr-1"></i> Aprobado
+                                </span>
+                                {% elif solicitud.estado == 'EN_CURSO' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                                    <span class="h-2 w-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                                    En Curso
+                                </span>
+                                {% elif solicitud.estado == 'FINALIZADO' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-800">
+                                    <i class="fa-solid fa-flag-checkered mr-1"></i> Finalizado
+                                </span>
+                                {% elif solicitud.estado == 'RECHAZADO' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
+                                    <i class="fa-solid fa-times mr-1"></i> Rechazado
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Acciones -->
+                            <td class="px-4 py-4 text-center">
+                                <button onclick="openDetailModal({{ forloop.counter0 }})"
+                                        class="inline-flex items-center px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm">
+                                    <i class="fa-solid fa-eye mr-1"></i>
+                                    Ver
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Motivo de Rechazo (si aplica) -->
+                        {% if solicitud.estado == 'RECHAZADO' and solicitud.motivo_rechazo %}
+                        <tr class="bg-red-50">
+                            <td colspan="6" class="px-4 py-2">
+                                <div class="flex items-start gap-2 text-sm text-red-700">
+                                    <i class="fa-solid fa-exclamation-circle mt-0.5"></i>
+                                    <div>
+                                        <strong>Motivo del rechazo:</strong> {{ solicitud.motivo_rechazo }}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-12 text-center">
+            <div class="bg-blue-50 rounded-full p-6 w-24 h-24 mx-auto mb-6">
+                <i class="fa-solid fa-file-signature text-5xl text-blue-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">No tienes solicitudes</h3>
+            <p class="text-gray-500 mb-6 max-w-md mx-auto">
+                Aún no has realizado ninguna solicitud de movilización. Crea tu primera solicitud para comenzar.
+            </p>
+            <a href="{% url 'movilizacion:crear_solicitud' %}" 
+               class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition-all hover:scale-105">
+                <i class="fa-solid fa-plus mr-2"></i>
+                Crear Primera Solicitud
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Modal de Detalles -->
+<div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" style="backdrop-filter: blur(4px);">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-4 flex justify-between items-center">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i class="fa-solid fa-info-circle"></i>
+                Detalles de la Solicitud
+            </h3>
+            <button onclick="closeDetailModal()" class="text-white hover:text-blue-200 text-2xl leading-none">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[60vh]" id="modal-content">
+            <!-- Contenido dinámico -->
+        </div>
+        <div class="px-6 py-4 bg-gray-50 rounded-b-2xl flex justify-end">
+            <button onclick="closeDetailModal()" 
+                    class="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-lg transition-colors">
+                Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const solicitudesData = [
+        {% for solicitud in mis_solicitudes %}
+        {
+            codigo: '{{ solicitud.codigo_viaje|default:solicitud.id }}',
+            destino: '{{ solicitud.destino|escapejs }}',
+            motivo: '{{ solicitud.motivo|escapejs }}',
+            pasajeros: '{{ solicitud.num_pasajeros|default:1 }}',
+            fecha_salida: '{{ solicitud.fecha_salida|date:"d/m/Y H:i" }}',
+            fecha_retorno: '{{ solicitud.fecha_retorno_estimada|date:"d/m/Y H:i" }}',
+            vehiculo: '{{ solicitud.vehiculo.placa|default:"Por asignar" }}',
+            estado: '{% if solicitud.estado == "PENDIENTE" %}Pendiente{% elif solicitud.estado == "APROBADO" %}Aprobado{% elif solicitud.estado == "EN_CURSO" %}En Curso{% elif solicitud.estado == "FINALIZADO" %}Finalizado{% elif solicitud.estado == "RECHAZADO" %}Rechazado{% else %}{{ solicitud.estado }}{% endif %}',
+            estado_color: '{% if solicitud.estado == "PENDIENTE" %}yellow{% elif solicitud.estado == "APROBADO" %}green{% elif solicitud.estado == "EN_CURSO" %}blue{% elif solicitud.estado == "FINALIZADO" %}gray{% elif solicitud.estado == "RECHAZADO" %}red{% else %}gray{% endif %}',
+            rechazo: '{% if solicitud.motivo_rechazo %}{{ solicitud.motivo_rechazo|escapejs }}{% endif %}'
+        },
+        {% endfor %}
+    ];
+
+    function openDetailModal(index) {
+        const data = solicitudesData[index];
+        if (!data) return;
+
+        const estadoColors = {
+            'yellow': 'bg-yellow-100 text-yellow-800',
+            'green': 'bg-green-100 text-green-800',
+            'blue': 'bg-blue-100 text-blue-800',
+            'gray': 'bg-gray-100 text-gray-800',
+            'red': 'bg-red-100 text-red-800'
+        };
+
+        let html = `
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-500 uppercase">Código</span>
+                    <span class="font-mono font-bold text-blue-600">${data.codigo}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-500 uppercase">Estado</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${estadoColors[data.estado_color]}">${data.estado}</span>
+                </div>
+                <div class="border-t pt-4">
+                    <p class="text-xs font-bold text-gray-500 uppercase mb-1">Destino</p>
+                    <p class="font-semibold text-gray-900">${data.destino}</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase mb-1">Motivo</p>
+                    <p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">${data.motivo}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-gray-500 uppercase">Fecha Salida</p>
+                        <p class="font-semibold text-gray-900">${data.fecha_salida}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-500 uppercase">Fecha Retorno</p>
+                        <p class="font-semibold text-gray-900">${data.fecha_retorno}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-gray-500 uppercase">Pasajeros</p>
+                        <p class="font-semibold text-gray-900">${data.pasajeros}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-500 uppercase">Vehículo</p>
+                        <p class="font-semibold text-gray-900">${data.vehiculo}</p>
+                    </div>
+                </div>
+        `;
+
+        if (data.rechazo) {
+            html += `
+                <div class="bg-red-50 border border-red-200 rounded-lg p-3 mt-4">
+                    <p class="text-xs font-bold text-red-700 uppercase mb-1">Motivo del Rechazo</p>
+                    <p class="text-sm text-red-800">${data.rechazo}</p>
+                </div>
+            `;
+        }
+
+        html += '</div>';
+        document.getElementById('modal-content').innerHTML = html;
+        document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+        document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // Cerrar modal al hacer clic fuera
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('detailModal');
+        if (modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeDetailModal();
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+</style>
+{% endblock %}

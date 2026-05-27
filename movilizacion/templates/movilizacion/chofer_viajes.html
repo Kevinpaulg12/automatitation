@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Viajes - Conductor{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                        <div class="bg-blue-600 text-white rounded-xl p-3">
+                            <i class="fa-solid fa-truck-moving text-2xl"></i>
+                        </div>
+                        Mis Viajes Asignados
+                    </h2>
+                    <p class="text-gray-500 mt-2 ml-16">Vista de conductor - Registre el km al finalizar sus viajes</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg">
+                        <i class="fa-solid fa-id-card mr-2"></i>
+                        {{ chofer.nombre|default:"Conductor" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-xl mb-8">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-exclamation-triangle text-2xl"></i>
+                <div>
+                    <p class="font-bold">Error de Configuración</p>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        
+        <!-- Info del Conductor -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl shadow-xl p-6 mb-8 text-white">
+            <div class="flex items-center gap-6">
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fa-solid fa-user-circle text-4xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold">{{ chofer.nombre }}</h3>
+                    <p class="text-blue-200">CI: {{ chofer.cedula }}</p>
+                    <p class="text-blue-200">Licencia: {{ chofer.licencia }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Viajes En Curso -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <span class="h-3 w-3 bg-green-400 rounded-full animate-pulse"></span>
+                    Viajes En Curso
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                {% if viajes_en_curso %}
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Código</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Destino</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Fecha Salida</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">KM Inicial</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for viaje in viajes_en_curso %}
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-4 py-4">
+                                <span class="font-mono font-bold text-blue-600">{{ viaje.codigo_viaje|default:viaje.id }}</span>
+                            </td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">{{ viaje.destino }}</td>
+                            <td class="px-4 py-4">
+                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg font-bold">
+                                    {{ viaje.vehiculo.placa }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-gray-600">
+                                {{ viaje.fecha_salida|date:"d/m/Y H:i" }}
+                            </td>
+                            <td class="px-4 py-4">
+                                <span class="font-bold text-green-600">{{ viaje.km_inicial }} km</span>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <a href="{% url 'movilizacion:registrar_km' viaje.id %}" 
+                                   class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-lg transition-all shadow-md">
+                                    <i class="fa-solid fa-gauge-high mr-2"></i>
+                                    Registrar KM Final
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-12">
+                    <i class="fa-solid fa-check-circle text-6xl text-green-300"></i>
+                    <p class="text-gray-500 mt-4 text-lg">No hay viajes en curso</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Viajes Pendientes -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clock"></i>
+                    Viajes Aprobados (Pendientes)
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                {% if viajes_pendientes %}
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Código</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Destino</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Fecha Salida</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">KM Actual Vehículo</th>
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for viaje in viajes_pendientes %}
+                        <tr class="hover:bg-yellow-50 transition-colors">
+                            <td class="px-4 py-4">
+                                <span class="font-mono font-bold text-yellow-600">{{ viaje.codigo_viaje|default:viaje.id }}</span>
+                            </td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">{{ viaje.destino }}</td>
+                            <td class="px-4 py-4">
+                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg font-bold">
+                                    {{ viaje.vehiculo.placa }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-gray-600">
+                                {{ viaje.fecha_salida|date:"d/m/Y H:i" }}
+                            </td>
+                            <td class="px-4 py-4">
+                                <span class="font-bold text-gray-600">{{ viaje.vehiculo.km_actual }} km</span>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold">
+                                    Pendiente
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-12">
+                    <i class="fa-solid fa-calendar text-6xl text-gray-300"></i>
+                    <p class="text-gray-500 mt-4 text-lg">No hay viajes aprobados pendientes</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Viajes Recientes Finalizados -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-gray-600 to-gray-700 px-6 py-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-history"></i>
+                    Últimos Viajes Finalizados
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                {% if viajes_recientes %}
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Código</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Destino</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vehículo</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">KM Inicial</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">KM Final</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Recorrido</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for viaje in viajes_recientes %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-4">
+                                <span class="font-mono font-bold text-gray-600">{{ viaje.codigo_viaje|default:viaje.id }}</span>
+                            </td>
+                            <td class="px-4 py-4 font-semibold text-gray-900">{{ viaje.destino }}</td>
+                            <td class="px-4 py-4">
+                                <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-lg font-bold">
+                                    {{ viaje.vehiculo.placa }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-gray-600">{{ viaje.km_inicial }} km</td>
+                            <td class="px-4 py-4 font-bold text-green-600">{{ viaje.km_final_ingresado }} km</td>
+                            <td class="px-4 py-4">
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full font-bold">
+                                    {{ viaje.km_recorrido }} km
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-gray-600 text-sm">
+                                {{ viaje.fecha_km_ingresado|date:"d/m/Y" }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-12">
+                    <i class="fa-solid fa-inbox text-6xl text-gray-300"></i>
+                    <p class="text-gray-500 mt-4 text-lg">No hay viajes finalizados recientes</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

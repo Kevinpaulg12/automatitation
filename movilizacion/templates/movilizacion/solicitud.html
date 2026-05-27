@@ -1,0 +1,1010 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Google Fonts & Estilos Personalizados Premium Equilibrados -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+    
+    .font-outfit {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    /* Animaciones y Transiciones de Pasos (Stepper) */
+    .step-transition {
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .step-hidden {
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        display: none;
+    }
+    
+    .step-active {
+        opacity: 1;
+        transform: translateY(0);
+        display: block;
+    }
+
+    /* Efecto Shimmer Metálico Líquido Compacto */
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    
+    .shimmer-gradient {
+        background: linear-gradient(90deg, #2563eb 0%, #4f46e5 25%, #6366f1 50%, #4f46e5 75%, #2563eb 100%);
+        background-size: 200% 100%;
+        animation: shimmer 2.5s infinite linear;
+    }
+    
+    .shimmer-gradient:hover {
+        background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 25%, #4f46e5 50%, #4338ca 75%, #1d4ed8 100%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite linear;
+    }
+
+    /* Orbes satinados de fondo discretos para elegancia general */
+    .bg-orbe {
+        filter: blur(130px);
+        opacity: 0.35;
+        mix-blend-mode: multiply;
+        animation: orbeFloat 12s infinite alternate ease-in-out;
+    }
+
+    @keyframes orbeFloat {
+        0% { transform: translate(0px, 0px) scale(1); }
+        50% { transform: translate(30px, -50px) scale(1.1); }
+        100% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* Estilos de los inputs equilibrados y estilizados */
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 0.65rem 1rem 0.65rem 2.75rem; /* Padding vertical óptimo y simétrico */
+        border: 2px solid #e2e8f0;
+        border-radius: 0.9rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #0f172a;
+        background-color: #ffffff;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.01);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        background-color: #ffffff;
+    }
+
+    input:hover,
+    textarea:hover,
+    select:hover {
+        border-color: #cbd5e1;
+    }
+
+    /* Select con flecha estilizada compacta */
+    select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1.3em 1.3em;
+        padding-right: 2.75rem;
+    }
+
+    /* Estilos del Stepper Lineal Compacto */
+    .stepper-line {
+        position: relative;
+    }
+    .stepper-line::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: #e2e8f0;
+        transform: translateY(-50%);
+        z-index: 1;
+        border-radius: 9999px;
+    }
+
+    /* Animación de entrada */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+</style>
+
+<div class="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 relative overflow-hidden font-outfit">
+    <!-- Orbes satinados de fondo discretos -->
+    <div class="absolute top-10 left-10 w-72 h-72 bg-blue-300 rounded-full bg-orbe -z-10" style="animation-delay: 0s;"></div>
+    <div class="absolute bottom-10 right-10 w-[300px] h-[300px] bg-indigo-300 rounded-full bg-orbe -z-10" style="animation-delay: 2s; animation-duration: 16s;"></div>
+
+    <div class="max-w-3xl mx-auto relative z-10">
+
+        <!-- Breadcrumb Compacto -->
+        <nav class="mb-4" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-1.5 text-xs">
+                <li>
+                    <a href="{% url 'movilizacion:home' %}"
+                        class="inline-flex items-center text-slate-500 hover:text-indigo-600 transition-colors font-semibold group">
+                        <i class="fa-solid fa-house mr-1.5 group-hover:scale-110 transition-transform"></i>
+                        Inicio
+                    </a>
+                </li>
+                <li class="text-slate-300">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </li>
+                <li>
+                    <span class="text-indigo-600 font-extrabold">Nueva Solicitud</span>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Contenedor Principal (Glassmorphism compact card) -->
+        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/50 overflow-hidden">
+
+            <!-- Header Premium Delgado y Elegante -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 py-4.5 relative overflow-hidden flex items-center justify-between border-b border-slate-800">
+                <div class="relative z-10 flex items-center gap-3">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 p-2 rounded-xl shadow">
+                        <i class="fa-solid fa-file-circle-plus text-lg text-indigo-400"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                            Nueva Solicitud de Movilización
+                        </h1>
+                        <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                            Universidad Estatal de Milagro
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stepper Progress Bar (Progreso Secuencial Mini) -->
+            <div class="py-4 px-12 sm:px-24 border-b border-slate-100 bg-slate-50/50">
+                <div class="stepper-line relative flex items-center justify-between">
+                    <!-- Línea de progreso activa delgada -->
+                    <div id="stepper-progress" class="absolute left-0 top-1/2 w-0 h-[3px] bg-gradient-to-r from-indigo-500 to-blue-500 -translate-y-1/2 rounded-full z-10 transition-all duration-500 ease-out"></div>
+                    
+                    <!-- Paso 1 -->
+                    <div id="step-dot-1" class="flex flex-col items-center relative z-20">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-100 border-4 border-white transition-all duration-300 scale-105">
+                            <i class="fa-solid fa-circle-info text-xs"></i>
+                        </div>
+                        <span class="text-[9px] font-black text-indigo-950 mt-1 tracking-wide uppercase">1. Detalles</span>
+                    </div>
+                    
+                    <!-- Paso 2 -->
+                    <div id="step-dot-2" class="flex flex-col items-center relative z-20">
+                        <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center font-bold shadow-sm border-4 border-white transition-all duration-300">
+                            <i class="fa-solid fa-calendar-days text-xs"></i>
+                        </div>
+                        <span class="text-[9px] font-black text-slate-400 mt-1 tracking-wide uppercase">2. Logística</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <form method="post" id="solicitudForm" class="p-6 sm:p-7" novalidate>
+                {% csrf_token %}
+
+                <!-- Errores Generales del Formulario -->
+                {% if form.non_field_errors %}
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl shadow-sm mb-5 animate-pulse">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fa-solid fa-circle-exclamation text-red-500 text-base mt-0.5"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-xs font-bold text-red-800 uppercase tracking-wide mb-0.5">
+                                No se puede procesar la solicitud
+                            </h3>
+                            <div class="text-xs text-red-700 font-medium space-y-0.5">
+                                {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ============================================== -->
+                <!-- PASO 1: DETALLES DEL VIAJE (EQUILIBRADO)       -->
+                <!-- ============================================== -->
+                <div id="step-1" class="step-transition step-active space-y-5">
+                    
+                    <!-- Cabecera de Sección Fina -->
+                    <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-extrabold text-xs shadow-sm">
+                            <i class="fa-solid fa-location-arrow"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Detalles del Viaje</h2>
+                            <p class="text-[10px] text-slate-500">Defina el tipo de vehículo, destino y propósito</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Tipo de Vehículo con Tarjetas Mini -->
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-truck-pickup text-indigo-500 text-xs"></i>
+                                Tipo de Vehículo Requerido
+                                <span class="text-red-500">*</span>
+                            </label>
+                            
+                            <!-- Input original de Django oculto -->
+                            <div class="hidden">
+                                {{ form.tipo_vehiculo }}
+                            </div>
+                            
+                            <!-- Tarjetas Interactivas Horizontales Ultra-Compactas -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Tarjeta Liviano -->
+                                <div id="card-vehiculo-liviano" onclick="selectVehiculo('LIVIANO')" 
+                                     class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 bg-white hover:border-indigo-300 hover:shadow-sm transition-all duration-300 flex items-center gap-3 relative overflow-hidden select-none">
+                                    <div class="bg-indigo-50 text-indigo-600 rounded-lg p-2 transition-colors">
+                                        <i class="fa-solid fa-car-side text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-xs">Vehículo Liviano</h4>
+                                        <p class="text-[9px] text-slate-500">Automóvil o camioneta (máx 4 pers.)</p>
+                                    </div>
+                                    <div class="absolute top-2 right-2 text-slate-300" id="icon-check-liviano">
+                                        <i class="fa-regular fa-circle-check text-xs"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Tarjeta Pesado -->
+                                <div id="card-vehiculo-pesado" onclick="selectVehiculo('PESADO')" 
+                                     class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 bg-white hover:border-blue-300 hover:shadow-sm transition-all duration-300 flex items-center gap-3 relative overflow-hidden select-none">
+                                    <div class="bg-blue-50 text-blue-600 rounded-lg p-2 transition-colors">
+                                        <i class="fa-solid fa-bus text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-xs">Vehículo Pesado</h4>
+                                        <p class="text-[9px] text-slate-500">Autobús o transporte masivo</p>
+                                    </div>
+                                    <div class="absolute top-2 right-2 text-slate-300" id="icon-check-pesado">
+                                        <i class="fa-regular fa-circle-check text-xs"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid de 2 Columnas para Destino y Justificación (Aprovechamiento Espacial) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- Destino -->
+                            <div class="group">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-location-dot text-red-500 text-xs"></i>
+                                    Destino del Viaje
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
+                                        <i class="fa-solid fa-map-location-dot text-slate-400 text-sm group-focus-within:text-indigo-600 transition-colors"></i>
+                                    </div>
+                                    {{ form.destino }}
+                                </div>
+
+                                <!-- Chips de Destinos Populares Pequeños -->
+                                <div class="flex flex-wrap items-center gap-1 mt-1.5 ml-0.5 select-none">
+                                    <span class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider mr-1">Comunes:</span>
+                                    <button type="button" onclick="setDestino('Guayaquil (Campus de Postgrado)')" class="px-2 py-0.5 text-[9px] font-bold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 hover:border-indigo-100 rounded-full transition-all duration-200 active:scale-95">Guayaquil</button>
+                                    <button type="button" onclick="setDestino('Quito (Contraloría General)')" class="px-2 py-0.5 text-[9px] font-bold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 hover:border-indigo-100 rounded-full transition-all duration-200 active:scale-95">Quito</button>
+                                    <button type="button" onclick="setDestino('Tena (Centro de Apoyo)')" class="px-2 py-0.5 text-[9px] font-bold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 hover:border-indigo-100 rounded-full transition-all duration-200 active:scale-95">Tena</button>
+                                </div>
+                                
+                                {% if form.destino.errors %}
+                                    <div class="mt-1 flex items-start gap-1 text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
+                                        <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                                        <span class="font-semibold">{{ form.destino.errors.0 }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Justificación Institucional (Input de una Sola Línea Ultra-Compacto) -->
+                            <div class="group">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-clipboard-list text-indigo-500 text-xs"></i>
+                                    Justificación Institucional
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
+                                        <i class="fa-solid fa-clipboard-list text-slate-400 text-sm group-focus-within:text-indigo-600 transition-colors"></i>
+                                    </div>
+                                    <!-- Input de texto plano de una sola línea en lugar del textarea gigante -->
+                                    <input type="text" name="motivo" id="id_motivo" value="{{ form.motivo.value|default:'' }}" placeholder="Ej: Comisión de servicios oficiales..." class="w-full px-4 py-2.5 pl-10 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-xs text-slate-800 bg-white">
+                                    
+                                    <!-- Barra de progreso integrada delgada en el borde inferior -->
+                                    <div class="absolute bottom-0 left-0 w-full h-[2.5px] bg-slate-100 rounded-b-lg overflow-hidden">
+                                        <div id="char-progress-bar" class="w-0 h-full bg-gradient-to-r from-red-500 via-amber-400 to-green-500 transition-all duration-300"></div>
+                                    </div>
+                                    <!-- Contador flotante mini -->
+                                    <div id="char-counter" class="absolute bottom-2 right-2.5 bg-slate-100/90 text-slate-500 px-2 py-0.5 rounded-md text-[9px] font-bold font-mono border border-slate-200/50 shadow-sm transition-all duration-300">
+                                        0 / 20 mín
+                                    </div>
+                                </div>
+
+                                <!-- Chips de Justificaciones Pequeños -->
+                                <div class="flex flex-wrap items-center gap-1 mt-1.5 ml-0.5 select-none">
+                                    <span class="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider mr-1">Rápido:</span>
+                                    <button type="button" onclick="setMotivo('Movilización de delegación académica docente para participar en el congreso de educación superior.')" class="px-2 py-0.5 text-[9px] font-bold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 hover:border-indigo-100 rounded-full transition-all duration-200 active:scale-95">Congreso</button>
+                                    <button type="button" onclick="setMotivo('Comisión de servicios oficiales para realizar auditoría técnica en centros de apoyo.')" class="px-2 py-0.5 text-[9px] font-bold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 hover:border-indigo-100 rounded-full transition-all duration-200 active:scale-95">Comisión</button>
+                                </div>
+                                
+                                {% if form.motivo.errors %}
+                                    <div class="mt-1 flex items-start gap-1 text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
+                                        <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                                        <span class="font-semibold">{{ form.motivo.errors.0 }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- PASO 2: LOGÍSTICA Y HORARIOS (EQUILIBRADO)     -->
+                <!-- ============================================== -->
+                <div id="step-2" class="step-transition step-hidden space-y-5">
+                    
+                    <!-- Cabecera de Sección Fina -->
+                    <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-xs shadow-sm">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Logística y Horarios</h2>
+                            <p class="text-[10px] text-slate-500">Defina tiempos de viaje, retorno y número de ocupantes</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Fecha de Salida -->
+                            <div class="group">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-days text-emerald-500 text-xs"></i>
+                                    Fecha y Hora de Salida
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
+                                        <i class="fa-solid fa-plane-departure text-emerald-500 text-sm group-focus-within:text-emerald-600 transition-colors"></i>
+                                    </div>
+                                    {{ form.fecha_salida }}
+                                </div>
+                                {% if form.fecha_salida.errors %}
+                                <div class="mt-1 flex items-start gap-1 text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
+                                    <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                                    <span class="font-semibold">{{ form.fecha_salida.errors.0 }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Fecha de Retorno -->
+                            <div class="group">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-check text-orange-500 text-xs"></i>
+                                    Retorno Estimado
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
+                                        <i class="fa-solid fa-plane-arrival text-orange-500 text-sm group-focus-within:text-orange-600 transition-colors"></i>
+                                    </div>
+                                    {{ form.fecha_retorno_estimada }}
+                                </div>
+                                {% if form.fecha_retorno_estimada.errors %}
+                                <div class="mt-1 flex items-start gap-1 text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
+                                    <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                                    <span class="font-semibold">{{ form.fecha_retorno_estimada.errors.0 }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Grid de 2 Columnas para Pasajeros y Viáticos (Alineación Simétrica) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                            
+                            <!-- Número de Pasajeros Mini -->
+                            <div class="group">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-users text-blue-500 text-xs"></i>
+                                    Número de Pasajeros
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                
+                                <div class="flex items-center gap-2 max-w-[200px] select-none">
+                                    <!-- Botón Menos -->
+                                    <button type="button" onclick="changePasajeros(-1)" 
+                                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-500 border border-slate-200 hover:border-red-100 transition-all duration-200 flex items-center justify-center font-black active:scale-90 shadow-sm focus:outline-none">
+                                        <i class="fa-solid fa-minus text-xs"></i>
+                                    </button>
+                                    
+                                    <!-- Input real -->
+                                    <div class="relative flex-1">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+                                            <i class="fa-solid fa-user-group text-blue-500 text-xs"></i>
+                                        </div>
+                                        <input type="number" name="num_pasajeros" value="{{ form.num_pasajeros.value|default:'1' }}" min="1" required id="id_num_pasajeros" class="w-full px-2 py-1.5 pl-8 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-center font-bold text-xs text-slate-800 bg-white">
+                                    </div>
+                                    
+                                    <!-- Botón Mas -->
+                                    <button type="button" onclick="changePasajeros(1)" 
+                                            class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-green-50 text-slate-500 hover:text-green-500 border border-slate-200 hover:border-green-100 transition-all duration-200 flex items-center justify-center font-black active:scale-90 shadow-sm focus:outline-none">
+                                        <i class="fa-solid fa-plus text-xs"></i>
+                                    </button>
+                                </div>
+                                
+                                {% if form.num_pasajeros.errors %}
+                                <div class="mt-1 flex items-start gap-1 text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
+                                    <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                                    <span class="font-semibold">{{ form.num_pasajeros.errors.0 }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Indicador de Viáticos Dinámico Ultra-Slim (Alineado a la derecha en la segunda columna) -->
+                            <div id="info-viaticos" class="hidden">
+                                <div class="rounded-2xl p-3.5 shadow-md border-2 transition-all duration-300 transform hover:scale-[1.005]">
+                                    <div class="flex items-start gap-3">
+                                        <div id="icon-container" class="flex-shrink-0 bg-white p-2 rounded-xl shadow w-8 h-8 flex items-center justify-center">
+                                            <i class="fa-solid fa-calculator text-indigo-600 text-sm"></i>
+                                        </div>
+                                        <div class="flex-1 w-full">
+                                            <h4 id="text-viatico" class="font-bold text-slate-900 text-[11px] uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                                                Cálculo de viáticos...
+                                            </h4>
+                                            <p id="duracion-viaje" class="text-slate-600 text-[10px] font-semibold mb-2"></p>
+                                            
+                                            <!-- Esquema gráfico del viaje (Línea de tiempo Mini) -->
+                                            <div class="relative py-2 px-1.5 bg-white/40 rounded-lg border border-slate-200/50 mb-1.5 select-none">
+                                                <div class="absolute left-6 right-6 top-1/2 h-[2px] bg-slate-300/60 -translate-y-1/2 z-0 rounded-full"></div>
+                                                <div id="timeline-progress" class="absolute left-6 w-0 top-1/2 h-[2px] bg-gradient-to-r from-blue-500 to-indigo-500 -translate-y-1/2 z-0 rounded-full transition-all duration-700"></div>
+                                                
+                                                <div class="flex items-center justify-between relative z-10">
+                                                    <!-- Origen -->
+                                                    <div class="flex flex-col items-center">
+                                                        <div class="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center text-[8px] font-bold border border-white shadow">
+                                                            U
+                                                        </div>
+                                                        <span class="text-[8px] font-extrabold text-slate-800 mt-0.5 uppercase tracking-wide">UNEMI</span>
+                                                    </div>
+                                                    
+                                                    <!-- Vehículo viajando -->
+                                                    <div id="timeline-car" class="absolute left-6 w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[8px] shadow border border-white transition-all duration-700 transform -translate-y-1/2 top-1/2 -translate-x-1/2 z-20">
+                                                        <i class="fa-solid fa-car-side"></i>
+                                                    </div>
+                                                    
+                                                    <!-- Destino -->
+                                                    <div class="flex flex-col items-center">
+                                                        <div class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[8px] font-bold border border-white shadow">
+                                                            <i class="fa-solid fa-location-dot"></i>
+                                                        </div>
+                                                        <span id="timeline-dest-name" class="text-[8px] font-extrabold text-slate-600 mt-0.5 uppercase tracking-wide">Destino</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div id="info-adicional" class="pt-1.5 border-t border-slate-200/50">
+                                                <p class="text-[9px] font-bold flex items-center gap-1">
+                                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                                    <span id="mensaje-adicional"></span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción y Navegación del Stepper (Compactos) -->
+                <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 mt-6">
+                    <div class="text-[10px] text-slate-400 flex items-center gap-1.5 select-none">
+                        <i class="fa-solid fa-asterisk text-red-500 text-[8px]"></i>
+                        <span class="font-bold">Campos requeridos</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <!-- Botón Volver (Paso 2) -->
+                        <button type="button" id="btn-back" onclick="goToStep(1)"
+                            class="hidden w-full sm:w-auto px-5 py-2.5 rounded-lg text-slate-600 font-bold hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 text-center border border-slate-200 hover:border-slate-300 flex items-center justify-center gap-1.5 text-xs focus:outline-none active:scale-95">
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                            Paso 1
+                        </button>
+
+                        <!-- Botón Cancelar (Paso 1) -->
+                        <a href="{% url 'movilizacion:home' %}" id="btn-cancel"
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-slate-600 font-bold hover:bg-slate-100 hover:text-slate-900 transition-all duration-200 text-center border border-slate-200 hover:border-slate-300 flex items-center justify-center gap-1.5 text-xs">
+                            Cancelar
+                        </a>
+
+                        <!-- Botón Continuar (Paso 1) -->
+                        <button type="button" id="btn-next" onclick="validateAndGoToStep2()"
+                            class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600 hover:from-indigo-700 hover:via-blue-700 hover:to-indigo-700 text-white rounded-lg shadow-md hover:shadow-lg transition-all duration-200 font-extrabold text-xs flex items-center justify-center gap-2 active:scale-95 focus:outline-none">
+                            <span>Siguiente</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+
+                        <!-- Botón Enviar Solicitud (Paso 2) -->
+                        <button type="submit" id="btn-submit"
+                            class="hidden w-full sm:w-auto px-6 py-2.5 text-white rounded-lg shadow-md hover:shadow-lg transition-all duration-200 font-extrabold text-xs items-center justify-center gap-2 active:scale-95 focus:outline-none shimmer-gradient">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                            <span id="btn-submit-text">Enviar Solicitud</span>
+                            <i id="btn-submit-icon" class="fa-solid fa-check-double text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-5 text-center select-none">
+            <p class="text-slate-400 text-[10px] font-semibold">
+                &copy; {% now "Y" %} Sistema de Gestión de Movilización Institucional • Universidad Estatal de Milagro
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- COMPORTAMIENTO INTERACTIVO (JAVASCRIPT)        -->
+<!-- ============================================== -->
+<script>
+    // Inyección de un Toast local de alta fidelidad basado en el contenedor de base.html
+    function showLocalToast(titulo, mensaje, tipo = "success") {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        
+        const index = container.children.length;
+        const toast = document.createElement('div');
+        
+        let colorClass = "from-blue-500 to-blue-600";
+        let progressClass = "bg-blue-300";
+        let iconClass = "bg-blue-100 text-blue-600 fa-info-circle";
+        
+        if (tipo === "error" || tipo === "danger") {
+            colorClass = "from-red-500 to-red-600";
+            progressClass = "bg-red-300";
+            iconClass = "bg-red-100 text-red-600 fa-circle-exclamation";
+        } else if (tipo === "warning") {
+            colorClass = "from-yellow-500 to-yellow-600";
+            progressClass = "bg-yellow-300";
+            iconClass = "bg-yellow-100 text-yellow-600 fa-triangle-exclamation";
+        } else if (tipo === "success") {
+            colorClass = "from-green-500 to-green-600";
+            progressClass = "bg-green-300";
+            iconClass = "bg-green-100 text-green-600 fa-circle-check";
+        }
+        
+        toast.className = `toast-card toast-enter bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-300 hover:scale-105`;
+        toast.setAttribute('data-index', index);
+        
+        toast.innerHTML = `
+            <div class="h-1 bg-gradient-to-r ${colorClass}">
+                <div class="toast-progress h-full ${progressClass}"></div>
+            </div>
+            <div class="p-4 flex items-start gap-4">
+                <div class="flex-shrink-0 ${iconClass.split(' ')[0]} ${iconClass.split(' ')[1]} rounded-full p-3 shadow-sm">
+                    <i class="fa-solid ${iconClass.split(' ')[2]} text-xl"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-black text-gray-900 uppercase tracking-wide mb-1">${titulo}</p>
+                    <p class="text-sm text-gray-700 leading-relaxed">${mensaje}</p>
+                </div>
+                <button onclick="closeToast(this)" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        `;
+        
+        container.appendChild(toast);
+        
+        // Auto-eliminar a los 5 segundos
+        setTimeout(() => {
+            if (toast.parentElement) {
+                closeToast(toast.querySelector('button'));
+            }
+        }, 5000);
+    }
+
+    // Función interactiva para las Tarjetas de Selección de Tipo de Vehículo
+    function selectVehiculo(tipo) {
+        // Asignar el valor al select oculto de Django
+        const select = document.querySelector('select[name="tipo_vehiculo"]');
+        if (select) {
+            select.value = tipo;
+            select.dispatchEvent(new Event('change'));
+        }
+        
+        // Obtener elementos visuales
+        const cardLiviano = document.getElementById('card-vehiculo-liviano');
+        const cardPesado = document.getElementById('card-vehiculo-pesado');
+        const iconLiviano = document.getElementById('icon-check-liviano');
+        const iconPesado = document.getElementById('icon-check-pesado');
+        const timelineCar = document.getElementById('timeline-car');
+        
+        if (tipo === 'LIVIANO') {
+            // Activar Liviano
+            cardLiviano.className = 'cursor-pointer border-2 border-indigo-500 rounded-xl p-3 bg-indigo-50/20 shadow shadow-indigo-100/10 transition-all duration-300 flex items-center gap-3 relative overflow-hidden select-none scale-[1.01]';
+            iconLiviano.className = 'absolute top-2 right-2 text-indigo-600 transition-colors scale-110';
+            iconLiviano.innerHTML = '<i class="fa-solid fa-circle-check text-sm"></i>';
+            
+            // Desactivar Pesado
+            cardPesado.className = 'cursor-pointer border-2 border-slate-200 rounded-xl p-3 bg-white hover:border-slate-300 hover:shadow transition-all duration-300 flex items-center gap-3 relative overflow-hidden select-none opacity-60 hover:opacity-100';
+            iconPesado.className = 'absolute top-2 right-2 text-slate-300';
+            iconPesado.innerHTML = '<i class="fa-regular fa-circle-check text-xs"></i>';
+            
+            if (timelineCar) {
+                timelineCar.innerHTML = '<i class="fa-solid fa-car-side"></i>';
+            }
+        } else {
+            // Activar Pesado
+            cardPesado.className = 'cursor-pointer border-2 border-blue-500 rounded-xl p-3 bg-blue-50/20 shadow shadow-blue-100/10 transition-all duration-300 flex items-center gap-3 relative overflow-hidden select-none scale-[1.01]';
+            iconPesado.className = 'absolute top-2 right-2 text-blue-600 transition-colors scale-110';
+            iconPesado.innerHTML = '<i class="fa-solid fa-circle-check text-sm"></i>';
+            
+            // Desactivar Liviano
+            cardLiviano.className = 'cursor-pointer border-2 border-slate-200 rounded-xl p-3 bg-white hover:border-slate-300 hover:shadow transition-all duration-300 flex items-center gap-3 relative overflow-hidden select-none opacity-60 hover:opacity-100';
+            iconLiviano.className = 'absolute top-2 right-2 text-slate-300';
+            iconLiviano.innerHTML = '<i class="fa-regular fa-circle-check text-xs"></i>';
+            
+            if (timelineCar) {
+                timelineCar.innerHTML = '<i class="fa-solid fa-bus"></i>';
+            }
+        }
+    }
+
+    // Funciones de Autocompletado mediante Chips
+    function setDestino(valor) {
+        const destinoInput = document.querySelector('input[name="destino"]');
+        if (destinoInput) {
+            destinoInput.value = valor;
+            destinoInput.dispatchEvent(new Event('change'));
+            destinoInput.classList.add('border-indigo-500');
+            
+            // Actualizar nombre en la línea de tiempo
+            const timelineDest = document.getElementById('timeline-dest-name');
+            if (timelineDest) {
+                const shortDest = valor.split(' ')[0].replace(/[^a-zA-Z]/g, "");
+                timelineDest.textContent = shortDest || "Destino";
+            }
+        }
+    }
+
+    function setMotivo(valor) {
+        const motivoInput = document.getElementById('id_motivo');
+        if (motivoInput) {
+            motivoInput.value = valor;
+            motivoInput.dispatchEvent(new Event('input'));
+            motivoInput.classList.add('border-indigo-500');
+        }
+    }
+
+    // Cambiar Pasajeros (+ / -)
+    function changePasajeros(amount) {
+        const input = document.getElementById('id_num_pasajeros');
+        if (input) {
+            let val = parseInt(input.value) || 1;
+            val += amount;
+            if (val < 1) val = 1;
+            
+            // Alerta informativa premium
+            const selectVehiculo = document.querySelector('select[name="tipo_vehiculo"]');
+            if (selectVehiculo && selectVehiculo.value === 'LIVIANO' && val > 4 && amount > 0) {
+                showLocalToast(
+                    "Sugerencia de Flota", 
+                    "Los vehículos Livianos admiten máx. 4 pasajeros. Si viajan más, sugiera usar Vehículo Pesado en el Paso 1.", 
+                    "warning"
+                );
+            }
+            
+            input.value = val;
+            input.dispatchEvent(new Event('change'));
+            
+            // Transición física de escala
+            input.classList.add('scale-105', 'border-indigo-500');
+            setTimeout(() => {
+                input.classList.remove('scale-105', 'border-indigo-500');
+            }, 200);
+        }
+    }
+
+    // ==============================================
+    // LÓGICA DE CONTROL DEL STEPPER (PASOS MINI)     -->
+    // ==============================================
+    function goToStep(step, animate = true) {
+        const step1Container = document.getElementById('step-1');
+        const step2Container = document.getElementById('step-2');
+        const stepDot1 = document.getElementById('step-dot-1').firstElementChild;
+        const stepDot2 = document.getElementById('step-dot-2').firstElementChild;
+        const textDot2 = document.getElementById('step-dot-2').lastElementChild;
+        const progressLine = document.getElementById('stepper-progress');
+        
+        const btnNext = document.getElementById('btn-next');
+        const btnBack = document.getElementById('btn-back');
+        const btnCancel = document.getElementById('btn-cancel');
+        const btnSubmit = document.getElementById('btn-submit');
+        
+        if (step === 1) {
+            // Activar visualmente Paso 1
+            if (animate) {
+                step2Container.classList.replace('step-active', 'step-hidden');
+                setTimeout(() => {
+                    step1Container.classList.replace('step-hidden', 'step-active');
+                }, 120);
+            } else {
+                step2Container.className = 'step-transition step-hidden';
+                step1Container.className = 'step-transition step-active';
+            }
+            
+            progressLine.style.width = '0%';
+            stepDot1.className = 'w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-100 border-4 border-white transition-all duration-300 scale-105';
+            stepDot2.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center font-bold shadow-sm border-4 border-white transition-all duration-300';
+            textDot2.className = 'text-[9px] font-black text-slate-400 mt-1 tracking-wide uppercase';
+            
+            // Botones
+            btnNext.classList.remove('hidden');
+            btnCancel.classList.remove('hidden');
+            btnBack.classList.add('hidden');
+            btnSubmit.classList.add('hidden');
+            btnSubmit.classList.remove('flex');
+            
+        } else if (step === 2) {
+            // Activar visualmente Paso 2
+            if (animate) {
+                step1Container.classList.replace('step-active', 'step-hidden');
+                setTimeout(() => {
+                    step2Container.classList.replace('step-hidden', 'step-active');
+                }, 120);
+            } else {
+                step1Container.className = 'step-transition step-hidden';
+                step2Container.className = 'step-transition step-active';
+            }
+            
+            progressLine.style.width = '100%';
+            stepDot1.className = 'w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow-sm border-4 border-white transition-all duration-300';
+            stepDot2.className = 'w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-100 border-4 border-white transition-all duration-300 scale-105';
+            textDot2.className = 'text-[9px] font-black text-indigo-950 mt-1 tracking-wide uppercase';
+            
+            // Botones
+            btnNext.classList.add('hidden');
+            btnCancel.classList.add('hidden');
+            btnBack.classList.remove('hidden');
+            btnSubmit.classList.remove('hidden');
+            btnSubmit.classList.add('flex');
+            
+            // Forzar recálculo de viáticos al entrar
+            const event = new Event('change');
+            document.querySelector('input[name="fecha_salida"]').dispatchEvent(event);
+        }
+    }
+
+    // Validar Campos obligatorios de Paso 1 antes de avanzar
+    function validateAndGoToStep2() {
+        const destino = document.querySelector('input[name="destino"]');
+        const motivo = document.getElementById('id_motivo');
+        
+        let valid = true;
+        
+        if (!destino.value.trim()) {
+            destino.classList.add('border-red-400', 'bg-red-50/20');
+            showLocalToast("Falta Destino", "Por favor, especifique el lugar de destino del viaje.", "error");
+            valid = false;
+        } else {
+            destino.classList.remove('border-red-400', 'bg-red-50/20');
+        }
+        
+        if (!motivo.value.trim() || motivo.value.length < 20) {
+            motivo.classList.add('border-red-400', 'bg-red-50/20');
+            if (!motivo.value.trim()) {
+                showLocalToast("Falta Justificación", "Debe redactar la justificación institucional del viaje.", "error");
+            } else {
+                showLocalToast("Justificación muy corta", "Debe redactar al menos 20 caracteres para justificar la movilización.", "warning");
+            }
+            valid = false;
+        } else {
+            motivo.classList.remove('border-red-400', 'bg-red-50/20');
+        }
+        
+        if (valid) {
+            goToStep(2);
+        }
+    }
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const fechaSalida = document.querySelector('input[name="fecha_salida"]');
+        const fechaRetorno = document.querySelector('input[name="fecha_retorno_estimada"]');
+        const infoViaticos = document.getElementById('info-viaticos');
+        const motivo = document.getElementById('id_motivo');
+        const counter = document.getElementById('char-counter');
+        const progressBar = document.getElementById('char-progress-bar');
+        const selectOriginal = document.querySelector('select[name="tipo_vehiculo"]');
+        const destinoInput = document.querySelector('input[name="destino"]');
+
+        // Inicializar las Tarjetas según el valor inicial del select
+        if (selectOriginal) {
+            selectVehiculo(selectOriginal.value || 'LIVIANO');
+        }
+
+        // Si hay errores de Django en campos del paso 2, avanzar automáticamente al paso 2 al cargar
+        const hasErrorsStep2 = {% if form.fecha_salida.errors or form.fecha_retorno_estimada.errors or form.num_pasajeros.errors %}true{% else %}false{% endif %};
+        if (hasErrorsStep2) {
+            goToStep(2, false);
+        }
+
+        // Quitar bordes de error rojos al escribir
+        if (destinoInput) {
+            destinoInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('border-red-400', 'bg-red-50/20');
+                }
+                
+                // Actualizar línea de tiempo del viaje
+                const timelineDest = document.getElementById('timeline-dest-name');
+                if (timelineDest) {
+                    const shortDest = this.value.split(' ')[0].replace(/[^a-zA-Z]/g, "");
+                    timelineDest.textContent = shortDest || "Destino";
+                }
+            });
+        }
+        
+        if (motivo) {
+            motivo.addEventListener('input', function() {
+                if (this.value.trim() && this.value.length >= 20) {
+                    this.classList.remove('border-red-400', 'bg-red-50/20');
+                }
+            });
+        }
+
+        // ==========================================
+        // CONTADOR DINÁMICO DE CARACTERES + BARRA (INPUT)
+        // ==========================================
+        if (motivo && counter && progressBar) {
+            function updateCounter() {
+                const length = motivo.value.length;
+                const percent = Math.min((length / 20) * 100, 100);
+                
+                progressBar.style.width = `${percent}%`;
+                
+                if (length >= 20) {
+                    counter.textContent = `${length} caracteres`;
+                    counter.className = 'absolute bottom-2.5 right-2.5 bg-green-50 text-green-700 px-2 py-0.5 rounded-md text-[9px] font-bold font-mono border border-green-200 shadow-sm transition-all duration-300';
+                } else {
+                    counter.textContent = `${length} / 20 mín`;
+                    counter.className = 'absolute bottom-2.5 right-2.5 bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md text-[9px] font-bold font-mono border border-slate-200 shadow-sm transition-all duration-300';
+                }
+            }
+            motivo.addEventListener('input', updateCounter);
+            updateCounter(); // Ejecutar al cargar
+        }
+
+        // ==========================================
+        // CÁLCULO DINÁMICO DE VIÁTICOS Y DURACIÓN (SLIM)
+        // ==========================================
+        function calcularDuracion() {
+            if (!fechaSalida.value || !fechaRetorno.value) {
+                infoViaticos.classList.add('hidden');
+                return;
+            }
+
+            const salida = new Date(fechaSalida.value);
+            const retorno = new Date(fechaRetorno.value);
+            
+            if (retorno <= salida) {
+                infoViaticos.classList.add('hidden');
+                return;
+            }
+
+            const diffTime = Math.abs(retorno - salida);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
+
+            infoViaticos.classList.remove('hidden');
+            infoViaticos.classList.add('animate-fade-in');
+
+            const iconContainer = document.getElementById('icon-container');
+            const textViatico = document.getElementById('text-viatico');
+            const duracionViaje = document.getElementById('duracion-viaje');
+            const mensajeAdicional = document.getElementById('mensaje-adicional');
+            const containerDiv = infoViaticos.querySelector('div');
+            
+            // Animación de la línea de tiempo
+            const progressLine = document.getElementById('timeline-progress');
+            const timelineCar = document.getElementById('timeline-car');
+            
+            if (progressLine && timelineCar) {
+                progressLine.style.width = '100%';
+                timelineCar.style.left = 'calc(100% - 1.25rem)';
+                timelineCar.classList.add('rotate-6');
+                setTimeout(() => timelineCar.classList.remove('rotate-6'), 600);
+            }
+
+            if (diffDays > 1) {
+                // Pernocta
+                iconContainer.innerHTML = '<i class="fa-solid fa-moon text-purple-600 text-sm"></i>';
+                iconContainer.className = 'flex-shrink-0 bg-purple-100 rounded-xl shadow w-8 h-8 flex items-center justify-center';
+                textViatico.innerHTML = '🌙 Viaje con Pernocta <span class="bg-purple-100 text-purple-800 text-[8px] font-extrabold px-1.5 py-0.5 rounded-full ml-1.5 select-none tracking-wide">VIÁTICOS</span>';
+                textViatico.className = 'font-bold text-purple-950 text-[11px] uppercase tracking-wider mb-0.5 flex items-center';
+                duracionViaje.textContent = `Duración: ${diffDays} días (${diffHours} h)`;
+                mensajeAdicional.textContent = 'Requiere aprobación del CUR por pernocta.';
+                mensajeAdicional.className = 'text-purple-700 font-bold';
+                containerDiv.className = 'bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-2xl p-3.5 shadow-md transition-all duration-300';
+            } else {
+                // Mismo día
+                iconContainer.innerHTML = '<i class="fa-solid fa-sun text-orange-500 text-sm"></i>';
+                iconContainer.className = 'flex-shrink-0 bg-orange-100 rounded-xl shadow w-8 h-8 flex items-center justify-center';
+                textViatico.innerHTML = '☀️ Viaje del Mismo Día <span class="bg-orange-100 text-orange-800 text-[8px] font-extrabold px-1.5 py-0.5 rounded-full ml-1.5 select-none tracking-wide">RETORNO</span>';
+                textViatico.className = 'font-bold text-orange-950 text-[11px] uppercase tracking-wider mb-0.5 flex items-center';
+                duracionViaje.textContent = `Duración: ${diffHours} horas`;
+                mensajeAdicional.textContent = 'No requiere viáticos (comisión sin estadía nocturna).';
+                mensajeAdicional.className = 'text-orange-700 font-bold';
+                containerDiv.className = 'bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-3.5 shadow-md transition-all duration-300';
+            }
+        }
+
+        if (fechaSalida) fechaSalida.addEventListener('change', calcularDuracion);
+        if (fechaRetorno) fechaRetorno.addEventListener('change', calcularDuracion);
+        
+        calcularDuracion();
+
+        // Control del Submit para Feedback Visual sin Bloqueo de Envío
+        const form = document.getElementById('solicitudForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const btnSubmit = document.getElementById('btn-submit');
+                const submitText = document.getElementById('btn-submit-text');
+                const submitIcon = document.getElementById('btn-submit-icon');
+                
+                if (btnSubmit) {
+                    // Cambiar texto e icono para feedback de carga
+                    submitText.textContent = "Procesando...";
+                    submitIcon.className = "fa-solid fa-circle-notch animate-spin text-xs";
+                    
+                    // Deshabilitar el botón de forma diferida (10ms) para permitir que el navegador procese el submit primero
+                    setTimeout(() => {
+                        btnSubmit.disabled = true;
+                        btnSubmit.classList.add('opacity-75', 'cursor-not-allowed');
+                    }, 10);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+# --- ARCHIVOS DE ENTORNO VIRTUAL Y PYTHON ---
+# Si creas un entorno virtual aquí (ej. env, venv, .venv)
+venv/
+env/
+.venv/
+ENV/
+
+# Archivos compilados de Python
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# --- CONFIGURACIONES LOCALES Y SECRETOS (¡MUY IMPORTANTE!) ---
+# Variables de entorno (aquí guardarás tus contraseñas y llaves API)
+.env
+.env.local
+.env.dev
+.env.prod
+
+# Base de datos local por defecto de Django (si la usas)
+*.sqlite3
+
+# --- ARCHIVOS DEL SISTEMA OPERATIVO Y EDITORES ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- ARCHIVOS TEMPORALES O DE PRUEBAS LOCALES ---
+# Viendo que tienes una carpeta llamada "scratch", suele usarse para código de prueba que no va a producción.
+# Descomenta la siguiente línea si NO quieres que se suba a GitHub:
+# scratch/
